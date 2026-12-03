@@ -6,7 +6,7 @@ namespace DemaConsulting.SysML2Workbench.IntegrationTests;
 ///     <see cref="AppFixture" /> and <see cref="InspectionScreenshot" />), may fall back to the relative
 ///     <c>artifacts</c> folder, and drives one focus-stealing desktop window, so no two of them may run at once.
 /// </summary>
-[CollectionDefinition(Name, DisableParallelization = true)]
+[CollectionDefinition(DesktopApplicationCollection.Name, DisableParallelization = true)]
 public sealed class DesktopApplicationCollection
 {
     /// <summary>
