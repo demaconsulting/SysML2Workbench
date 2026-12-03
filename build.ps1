@@ -18,7 +18,10 @@
 #   pwsh ./build.ps1 -IntegrationTest          Opt in to the Appium/AT-SPI integration tier: publish the Desktop app
 #                                              and drive it through a real desktop session (alone, or added to any
 #                                              scope above, e.g. -All -IntegrationTest for everything)
-#   Add -DryRun to any scope to print the selection without building anything.
+#   pwsh ./build.ps1 -Changed -Property Version=0.0.0-run.123
+#                                              Forward MSBuild properties (-p:Name=Value) to every dotnet build and
+#                                              dotnet test, with any scope; several as -Property A=1,B=2
+#   Add -DryRun to any scope to print the selection (and the properties) without building anything.
 #   With no arguments the usage text is printed and the script exits 1 (a scope must be chosen).
 #
 #   A changed project selects every project that references it, directly or transitively, from the
@@ -60,6 +63,9 @@ param(
 
     # Build and test only the projects affected by these projects (full or short names, e.g. Core, UiTests).
     [string[]]$Project,
+
+    # MSBuild properties (Name=Value) forwarded to every dotnet build and dotnet test, e.g. Version=1.2.3.
+    [string[]]$Property,
 
     # [PROJECT-SPECIFIC] Opt in to the Appium/AT-SPI integration tier (publishes the Desktop app and drives it
     # through a real desktop session). Alone it is a scope; with -All, -Changed, or -Project it is added to that run.
@@ -111,10 +117,10 @@ function Invoke-DotnetTest {
     # @(...) keeps a one-element list an array, so the splat passes the path whole and not character by character
     if ($UseTestingPlatform) {
         $target = @(if ($Path) { '--project'; $Path })
-        dotnet test @target --no-build --configuration Release --report-trx --results-directory artifacts/tests @TestArgsTestingPlatform
+        dotnet test @target --no-build --configuration Release @PropertyArgs --report-trx --results-directory artifacts/tests @TestArgsTestingPlatform
     } else {
         $target = @(if ($Path) { $Path })
-        dotnet test @target --no-build --configuration Release --logger trx --results-directory artifacts/tests @TestArgsVSTest
+        dotnet test @target --no-build --configuration Release @PropertyArgs --logger trx --results-directory artifacts/tests @TestArgsVSTest
     }
 }
 
@@ -126,17 +132,18 @@ function Show-Usage {
     Write-ScriptUsage -Script 'build.ps1' -IterateWith '-Changed (or -Project)' `
         -Purpose 'build the solution (Release) and run the headless unit tests.' `
         -Options ([ordered]@{
-            '-All'             = 'Full local build and all headless tests; cannot be combined with another scope.'
-            '-Changed'         = 'Only the test projects affected by files changed since the base, plus uncommitted files.'
-            '-Base <ref>'      = 'Base reference for -Changed (default origin/main, else main).'
-            '-Project <names>' = 'Only the test projects affected by these projects (full or short names, e.g. UiTests).'
-            '-IntegrationTest' = 'Opt in: publish Desktop and run the Appium/AT-SPI tests (takes over the desktop; not in -All).'
-            '-DryRun'          = 'Print what would be built, tested, and skipped, then exit 0 without running anything.'
-            '-Help'            = 'Print this text and exit 0.'
+            '-All'                   = 'Full local build and all headless tests; cannot be combined with another scope.'
+            '-Changed'               = 'Only the test projects affected by files changed since the base, plus uncommitted files.'
+            '-Base <ref>'            = 'Base reference for -Changed (default origin/main, else main).'
+            '-Project <names>'       = 'Only the test projects affected by these projects (full or short names, e.g. UiTests).'
+            '-Property <Name=Value>' = 'MSBuild property for every dotnet build and test; several as A=1,B=2.'
+            '-IntegrationTest'       = 'Opt in: publish Desktop and run the Appium/AT-SPI tests (takes over the desktop; not in -All).'
+            '-DryRun'                = 'Print what would be built, tested, and skipped, then exit 0 without running anything.'
+            '-Help'                  = 'Print this text and exit 0.'
         }) `
         -ChecksLabel 'Projects and aliases (-Project names; short names such as Core or UiTests also work)' `
         -Checks @(try { Get-ProjectNameList (Get-ProjectGraph -Root $ProjectRoots) $ProjectAliases } catch { }) `
-        -Examples @('-Changed', '-Project Core', '-Changed -DryRun', '-All', '-All -IntegrationTest')
+        -Examples @('-Changed', '-Project Core', '-Changed -DryRun', '-Changed -Property Version=0.0.0-run.123', '-All', '-All -IntegrationTest')
 }
 
 if ($Help) { Show-Usage; exit 0 }
@@ -155,6 +162,11 @@ if ($scopeProblems.Count -gt 0) {
     Show-Usage
     exit 1
 }
+
+# MSBuild properties forwarded to every dotnet restore, build, and test as -p:Name=Value
+try { $PropertyArgs = ConvertTo-MSBuildPropertyArgs $Property }
+catch { Write-Host "Error: $($_.Exception.Message)"; exit 1 }
+if ($PropertyArgs.Count -gt 0) { Write-Host "MSBuild properties: $($PropertyArgs -join ' ')" }
 
 $buildError = $false
 
@@ -222,7 +234,7 @@ if ($unitScope -and -not $All) {
             } else {
                 foreach ($entry in $tests + $tools) {
                     Write-Host "Building $($entry.Name)..."
-                    dotnet build $entry.Path --configuration Release
+                    dotnet build $entry.Path --configuration Release @PropertyArgs
                     if ($LASTEXITCODE -ne 0) { $buildError = $true }
                 }
 
@@ -260,12 +272,12 @@ if ($fullBuild) {
     # Each step runs only if the steps before it succeeded, so tests never run against stale binaries
     $failedStep = $null   # the step that failed first, so the skip message names the real cause
     Write-Host "Restoring dependencies..."
-    dotnet restore
+    dotnet restore @PropertyArgs
     if ($LASTEXITCODE -ne 0) { $buildError = $true; $failedStep = 'restore' }
 
     if (-not $buildError) {
         Write-Host "Building..."
-        dotnet build --no-restore --configuration Release
+        dotnet build --no-restore --configuration Release @PropertyArgs
         if ($LASTEXITCODE -ne 0) { $buildError = $true; $failedStep = 'build' } else { $solutionBuilt = $true }
     }
 
@@ -298,12 +310,12 @@ if ($IntegrationTest) {
     } else {
         if (-not $solutionBuilt) {
             Write-Host "Restoring dependencies..."
-            dotnet restore
+            dotnet restore @PropertyArgs
             if ($LASTEXITCODE -ne 0) { $buildError = $true }
 
             if (-not $buildError) {
                 Write-Host "Building..."
-                dotnet build --no-restore --configuration Release
+                dotnet build --no-restore --configuration Release @PropertyArgs
                 if ($LASTEXITCODE -ne 0) { $buildError = $true } else { $solutionBuilt = $true }
             }
         }
@@ -334,14 +346,14 @@ if ($IntegrationTest) {
                 $exeName = $IsWindows ? "DemaConsulting.SysML2Workbench.Desktop.exe" : "DemaConsulting.SysML2Workbench.Desktop"
 
                 Write-Host "Publishing self-contained Desktop build ($rid)..."
-                dotnet publish src/DemaConsulting.SysML2Workbench.Desktop/DemaConsulting.SysML2Workbench.Desktop.csproj --configuration Release --runtime $rid --self-contained true --property:PublishSingleFile=true --output publish/$rid
+                dotnet publish src/DemaConsulting.SysML2Workbench.Desktop/DemaConsulting.SysML2Workbench.Desktop.csproj --configuration Release @PropertyArgs --runtime $rid --self-contained true --property:PublishSingleFile=true --output publish/$rid
                 if ($LASTEXITCODE -ne 0) { $buildError = $true }
 
                 if (-not $buildError) {
                     Write-Host "Running Appium IntegrationTests..."
                     $env:SYSML2WORKBENCH_APP_PATH = Join-Path (Get-Location) "publish/$rid/$exeName"
                     $env:SYSML2WORKBENCH_ARTIFACTS_DIR = Join-Path (Get-Location) "artifacts"
-                    ./run-under-appium.ps1 -- dotnet test test/DemaConsulting.SysML2Workbench.IntegrationTests/DemaConsulting.SysML2Workbench.IntegrationTests.csproj --configuration Release --logger "trx;LogFilePrefix=appium-integration" --results-directory artifacts/tests
+                    ./run-under-appium.ps1 -- dotnet test test/DemaConsulting.SysML2Workbench.IntegrationTests/DemaConsulting.SysML2Workbench.IntegrationTests.csproj --configuration Release @PropertyArgs --logger "trx;LogFilePrefix=appium-integration" --results-directory artifacts/tests
                     if ($LASTEXITCODE -ne 0) { $buildError = $true }
                     Remove-Item Env:\SYSML2WORKBENCH_APP_PATH -ErrorAction SilentlyContinue
                     Remove-Item Env:\SYSML2WORKBENCH_ARTIFACTS_DIR -ErrorAction SilentlyContinue
