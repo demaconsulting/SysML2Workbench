@@ -71,12 +71,18 @@ Local items have parallel artifacts in:
 - Source: `src/{SystemName}[/{SubsystemName}...]/{Item}.cs`
 - Tests: `test/{SystemName}.Tests[/{SubsystemName}...]/{Item}Tests.cs`
 
-OTS items have integration and usage artifacts parallel to system folders:
+Runtime OTS items (shipped NuGet libraries) have integration and usage artifacts parallel to system folders:
 
 - Requirements: `docs/reqstream/ots/{ots-name}.yaml`
 - Design: `docs/design/ots/{ots-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md`
 - Tests: `test/OtsSoftwareTests/{OtsName}Tests.cs`
+
+OTS tools (never shipped) are verified by the evidence they produce in CI, with artifacts in `ots/tools/`:
+
+- Requirements: `docs/reqstream/ots/tools/{tool-name}.yaml`
+- Design: `docs/design/ots/tools/{tool-name}.md`
+- Verification: `docs/verification/ots/tools/{tool-name}.md`
 
 Review sets are defined in `.reviewmark.yaml`.
 

@@ -80,8 +80,19 @@ local troubleshooting.
   see *Rendering Integration Design*.
 - **Avalonia**: Provides the desktop UI framework, control model, and
   application lifetime; see *Avalonia Integration Design*.
-- **XUnit**: Provides the repository's automated verification framework; see
-  *XUnit Integration Design*.
+- **AvaloniaEdit**: Provides the read-only, syntax-highlighted source-text
+  editor; see *AvaloniaEdit Integration Design*.
+- **CommunityToolkit.Mvvm**: Generates the observable view-model properties;
+  see *CommunityToolkit.Mvvm Integration Design*.
+- **Dock**: Provides the dockable panel layout of the main window; see
+  *Dock Integration Design*.
+- **Material.Icons.Avalonia**: Provides the Material Design icons; see
+  *Material.Icons.Avalonia Integration Design*.
+- **Svg.Controls.Skia.Avalonia**: Displays the rendered SVG diagrams; see
+  *Svg.Controls.Skia.Avalonia Integration Design*.
+
+The system has no Shared Packages. The OTS tools that build, test, and document it are described in the
+Toolchain of the OTS design.
 
 ## Risk Control Measures
 

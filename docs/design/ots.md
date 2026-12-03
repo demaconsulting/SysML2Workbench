@@ -2,9 +2,48 @@
 
 SysML2Workbench adopts a thin-shell strategy: local code orchestrates mature
 external libraries instead of reimplementing parsing, layout, rendering, UI,
-or test-framework concerns. Each OTS item is documented individually in the
-`ots/` folder, while this section captures the common selection, upgrade,
-integration, and qualification rules applied across the repository.
+or test-framework concerns. Each OTS item is documented individually: runtime OTS items in the
+`ots/` folder and OTS tools in `ots/tools/`, while this section captures the common selection,
+upgrade, integration, and qualification rules applied across the repository.
+
+## Runtime OTS Items
+
+Runtime OTS items are linked into the application and ship with it. They are parts of the system in
+`docs/sysml2/model/ots.sysml`, and each unit that uses one declares a dependency on it:
+
+- Avalonia (*avalonia.md*) — desktop UI framework, including the DataGrid control
+- AvaloniaEdit (*avaloniaedit.md*) — read-only, syntax-highlighted text editor
+- CommunityToolkit.Mvvm (*communitytoolkit-mvvm.md*) — observable view-model properties
+- Dock (*dock.md*) — dockable panel layout
+- Material.Icons.Avalonia (*material-icons.md*) — Material Design icons
+- DemaConsulting.Rendering (*rendering.md*) — SVG rendering of diagram layouts
+- Svg.Controls.Skia.Avalonia (*svg-skia.md*) — SVG display in Avalonia
+- SysML2Tools (*sysml2-tools.md*) — SysML v2 parsing, resolution, query, and layout
+
+## OTS Tools
+
+OTS tools build, test, and document the application but never ship. They are parts of the
+`Toolchain` in `docs/sysml2/model/tools.sysml`, and their design documents are in `ots/tools/`:
+
+![OTS Tools](ToolchainView.svg)
+
+- Appium (*appium.md*) — desktop UI automation for the integration tests
+- BuildMark (*buildmark.md*) — build-notes documentation tool
+- CanvasNet (*canvasnet.md*) — diagram rendering Pandoc filter
+- FileAssert (*fileassert.md*) — document assertion tool
+- LintMark (*lintmark.md*) — Markdown lint and auto-fix tool
+- Pandoc (*pandoc.md*) — Markdown-to-HTML conversion tool
+- ReqStream (*reqstream.md*) — requirements traceability tool
+- ReviewMark (*reviewmark.md*) — file review enforcement tool
+- SarifMark (*sarifmark.md*) — SARIF report conversion tool
+- SonarMark (*sonarmark.md*) — SonarCloud quality report tool
+- SonarScanner (*sonarscanner.md*) — SonarCloud analysis submission tool
+- SysML2Tools (*sysml2tools.md*) — architecture model lint and diagram rendering tool
+- TextLint (*textlint.md*) — spell-checking tool
+- VersionMark (*versionmark.md*) — tool-version documentation tool
+- WeasyPrint (*weasyprint.md*) — HTML-to-PDF conversion tool
+- xUnit (*xunit.md*) — unit-testing framework
+- YamlLint (*yamllint.md*) — YAML lint and auto-fix tool
 
 ## Selection Criteria
 
@@ -38,10 +77,11 @@ shell and control layer, with Dock providing the resizable, floatable,
 closable panel-docking layout for that shell, CommunityToolkit.Mvvm
 supplying observable-property generation for the Dock panel view models, and
 AvaloniaEdit providing the read-only, syntax-highlighted text editor control
-used by the source-text viewer document tabs, but subsystem responsibilities
-remain in local units rather than in code-behind spread across the UI. xUnit
-is confined to verification projects and does not participate in runtime
-behavior. Across all items, the local code treats OTS
+used by the source-text viewer document tabs, with Material.Icons.Avalonia drawing its icons and
+Svg.Controls.Skia.Avalonia displaying its SVG diagrams, but subsystem responsibilities
+remain in local units rather than in code-behind spread across the UI. The OTS
+tools, including xUnit and Appium, are confined to the build, verification, and
+documentation pipeline and do not participate in runtime behavior. Across all items, the local code treats OTS
 failures as diagnosable events: exceptions are surfaced to the shell, and
 notable integration faults are logged through the local rolling logger.
 
@@ -52,5 +92,6 @@ local verification targeted at the actually consumed features. Before accepting
 an upgrade, maintainers review breaking-change notes, security advisories, and
 any behavioral areas directly exercised by the repository's tests.
 Runtime-facing dependencies are further qualified by exercising representative
-workspace load, rendering, and UI flows, while xUnit is qualified by continued
-successful execution of the repository's verification suite.
+workspace load, rendering, and UI flows. OTS tools are qualified by the evidence they produce in CI:
+their self-validation results, FileAssert checks of their outputs, or, for the xUnit and Appium test
+frameworks, the test run itself.

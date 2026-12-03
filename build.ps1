@@ -324,7 +324,7 @@ if ($IntegrationTest) {
             if ($IsWindows -or $IsMacOS) {
                 Write-Host "Installing Appium..."
                 # Pinned to Appium 3.x until appium-novawindows-driver supports Appium 4 (its latest release,
-                # 1.5.0, requires appium ^3); see docs/design/ots/appium.md, "Server version pin".
+                # 1.5.0, requires appium ^3); see docs/design/ots/tools/appium.md, "Server version pin".
                 npm install -g appium@3
                 if ($LASTEXITCODE -ne 0) { $buildError = $true }
 
@@ -338,7 +338,7 @@ if ($IntegrationTest) {
                     $buildError = $true
                 }
             } else {
-                Write-Host "Linux: not installing Appium/a driver - selenium-webdriver-at-spi must already be built and installed (see docs/design/ots/appium.md)."
+                Write-Host "Linux: not installing Appium/a driver - selenium-webdriver-at-spi must already be built and installed (see docs/design/ots/tools/appium.md)."
             }
 
             if (-not $buildError) {
