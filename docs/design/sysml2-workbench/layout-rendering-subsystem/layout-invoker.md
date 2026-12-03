@@ -48,6 +48,16 @@ supplied to `DiagramRenderer.RenderWorkspace`.
 **DefaultRenderOptions**: `RenderOptions` — caller-supplied policies (theme,
 scale) applied when the caller does not supply its own.
 
+**ViewKind**: `enum` (`ViewKind.cs`) — the six supported view kinds (General,
+Interconnection, StateTransition, ActionFlow, Sequence, Grid). Its extension
+methods map a kind to its SysML render target name (`asGeneralDiagram` and so
+on, used by this unit and by SysmlSnippetGenerator), map a render target name
+back to a kind (`null` for an unknown name, used by ViewCatalogPresenter),
+and map a kind to its synthesis token; an undefined kind throws
+`ArgumentOutOfRangeException`. It is documented here because this unit owns the
+file, although ViewDefinitionModel, ViewCatalogPresenter, SysmlSnippetGenerator,
+and the app-shell dialogs use the type too.
+
 #### Key Methods
 
 **RenderPredefinedView**: Generates SVG for a catalog-selected view.

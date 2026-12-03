@@ -5,7 +5,7 @@ package SysML2Workbench_LayoutInvoker {
         doc /* Invokes SysML2Tools layout strategies for the selected view. */
 
         metadata info : SoftwareInfo {
-            sourceFiles = ("src/DemaConsulting.SysML2Workbench/LayoutRenderingSubsystem/LayoutInvoker.cs");
+            sourceFiles = ("src/DemaConsulting.SysML2Workbench/LayoutRenderingSubsystem/LayoutInvoker.cs", "src/DemaConsulting.SysML2Workbench/LayoutRenderingSubsystem/ViewKind.cs");
             testFiles = ("test/DemaConsulting.SysML2Workbench.Tests/LayoutRenderingSubsystem/LayoutInvokerTests.cs");
             designFiles = ("docs/design/sysml2-workbench/layout-rendering-subsystem/layout-invoker.md");
             verificationFiles = ("docs/verification/sysml2-workbench/layout-rendering-subsystem/layout-invoker.md");
