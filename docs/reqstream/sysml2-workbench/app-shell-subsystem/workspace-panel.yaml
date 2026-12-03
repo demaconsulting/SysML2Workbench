@@ -11,7 +11,6 @@ sections:
                 justification: |
                   Users need a visual inventory of every open source and, for folders, the files contributed by each one arranged the way they are actually organized on disk (not flattened), distinguishing expandable folder nodes from non-expandable file nodes.
                 children:
-                  - 'Avalonia-HostDesktopShell'
                   - 'CommunityToolkitMvvm-GenerateObservablePanelProperties'
                   - 'Dock-ComposeResizableDockLayout'
                   - 'Dock-HostLayoutInDockControl'

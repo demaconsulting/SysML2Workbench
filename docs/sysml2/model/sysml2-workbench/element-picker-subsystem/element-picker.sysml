@@ -13,12 +13,6 @@ package SysML2Workbench_ElementPicker {
         }
     }
 
-    // ElementPicker hosts its views and controls in Avalonia
-    dependency ElementPicker to OtsDependencies::Avalonia;
-
     // ElementPicker generates its observable view-model properties with CommunityToolkit.Mvvm
     dependency ElementPicker to OtsDependencies::CommunityToolkitMvvm;
-
-    // ElementPicker parses, resolves, or queries the model with SysML2Tools
-    dependency ElementPicker to OtsDependencies::SysML2Tools;
 }

@@ -13,12 +13,9 @@ package SysML2Workbench_QueryDialog {
         }
     }
 
-    // QueryDialog hosts its views and controls in Avalonia
-    dependency QueryDialog to OtsDependencies::Avalonia;
-
     // QueryDialog generates its observable view-model properties with CommunityToolkit.Mvvm
     dependency QueryDialog to OtsDependencies::CommunityToolkitMvvm;
 
-    // QueryDialog parses, resolves, or queries the model with SysML2Tools
+    // QueryDialog runs element queries through the SysML2Tools QueryEngine
     dependency QueryDialog to OtsDependencies::SysML2Tools;
 }

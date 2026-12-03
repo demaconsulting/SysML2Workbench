@@ -16,6 +16,6 @@ package SysML2Workbench_LayoutInvoker {
     // LayoutInvoker renders layouts to SVG with DemaConsulting.Rendering
     dependency LayoutInvoker to OtsDependencies::Rendering;
 
-    // LayoutInvoker parses, resolves, or queries the model with SysML2Tools
+    // LayoutInvoker renders views with the SysML2Tools DiagramRenderer
     dependency LayoutInvoker to OtsDependencies::SysML2Tools;
 }

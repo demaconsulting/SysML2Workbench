@@ -13,15 +13,9 @@ package SysML2Workbench_ViewBuilderDialog {
         }
     }
 
-    // ViewBuilderDialog hosts its views and controls in Avalonia
-    dependency ViewBuilderDialog to OtsDependencies::Avalonia;
-
     // ViewBuilderDialog generates its observable view-model properties with CommunityToolkit.Mvvm
     dependency ViewBuilderDialog to OtsDependencies::CommunityToolkitMvvm;
 
-    // ViewBuilderDialog previews SVG diagrams with Svg.Controls.Skia.Avalonia
-    dependency ViewBuilderDialog to OtsDependencies::SvgSkia;
-
-    // ViewBuilderDialog parses, resolves, or queries the model with SysML2Tools
+    // ViewBuilderDialog filters expose targets by SysML2Tools semantic-model node types
     dependency ViewBuilderDialog to OtsDependencies::SysML2Tools;
 }

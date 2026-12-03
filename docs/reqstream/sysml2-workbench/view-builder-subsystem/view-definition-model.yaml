@@ -17,8 +17,6 @@ sections:
                 title: 'The ViewDefinitionModel shall store one or more selected expose targets for the custom view definition.'
                 justification: |
                   The architecture explicitly supports multi-target expose semantics, so the unit must preserve multiple selected targets.
-                children:
-                  - 'SysML2Tools-GenerateViewLayouts'
                 tests:
                   - 'AddExposeTarget_StoresMultipleExposeTargetsWithoutDuplicates'
                   - 'RemoveExposeTarget_RemovesOnlyMatchingSelection'
@@ -34,6 +32,8 @@ sections:
                   SysML2Tools 0.1.0-beta.8 exposes four distinct expose recursion kinds and an optional bracket-filter
                   expression on the two recursive kinds; the builder must let users select a kind and filter per target and
                   must flag combinations that are not valid SysML v2 syntax.
+                children:
+                  - 'SysML2Tools-ModelAccess'
                 tests:
                   - 'SetExposeRecursionKind_ChangesSelectedTargetKind'
                   - 'SetExposeRecursionKind_OneOfTwoSameQualifiedNameSelections_DoesNotAffectOther'

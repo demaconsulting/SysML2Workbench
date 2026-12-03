@@ -13,6 +13,6 @@ package SysML2Workbench_SvgCanvasHost {
         }
     }
 
-    // SvgCanvasHost hosts its views and controls in Avalonia
+    // SvgCanvasHost keeps its viewport offset as an Avalonia Point
     dependency SvgCanvasHost to OtsDependencies::Avalonia;
 }

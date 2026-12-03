@@ -11,7 +11,7 @@ sections:
                 justification: |
                   The presenter is the unit responsible for exposing the model's available view definitions to the UI.
                 children:
-                  - 'SysML2Tools-GenerateViewLayouts'
+                  - 'SysML2Tools-ModelAccess'
                 tests:
                   - 'LoadedModel_ListsSupportedViewDefinitions'
 

@@ -25,3 +25,10 @@ sections:
             tests:
               - 'ImpactQuery_IncludeConnections_TraversesConnectorEdges'
               - 'ImpactQuery_WalkDepth_BoundsConnectorTraversalUniformly'
+
+          - id: 'SysML2Tools-ModelAccess'
+            title: 'The SysML2Workbench shall use SysML2Tools to list the views of a loaded workspace, parse filter expressions, and report parse diagnostics, through the SysML2Tools diagnostic and semantic-model types its units share.'
+            justification: |
+              Several units call no SysML2Tools load, render, or query API but work directly on its types: diagnostics (SysmlDiagnostic, DiagnosticSeverity), view nodes and expose recursion kinds (SysmlViewNode, ExposeRecursionKind), filter expressions (FilterExpressionParser), and the view list (DiagramRenderer.GetViewIdentities). Those types and helpers must carry the data the units rely on.
+            tests:
+              - 'ModelAccess_WorkspaceWithViewAndError_ProvidesViewsDiagnosticsAndFilters'

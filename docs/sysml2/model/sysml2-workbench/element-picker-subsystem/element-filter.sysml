@@ -13,9 +13,6 @@ package SysML2Workbench_ElementFilter {
         }
     }
 
-    // ElementFilter hosts its views and controls in Avalonia
-    dependency ElementFilter to OtsDependencies::Avalonia;
-
     // ElementFilter generates its observable view-model properties with CommunityToolkit.Mvvm
     dependency ElementFilter to OtsDependencies::CommunityToolkitMvvm;
 }

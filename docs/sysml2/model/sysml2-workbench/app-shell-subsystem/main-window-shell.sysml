@@ -13,15 +13,6 @@ package SysML2Workbench_MainWindowShell {
         }
     }
 
-    // MainWindowShell hosts its views and controls in Avalonia
-    dependency MainWindowShell to OtsDependencies::Avalonia;
-
-    // MainWindowShell shows source text in the AvaloniaEdit text editor
-    dependency MainWindowShell to OtsDependencies::AvaloniaEdit;
-
-    // MainWindowShell derives its dockable view models from Dock
-    dependency MainWindowShell to OtsDependencies::Dock;
-
-    // MainWindowShell parses, resolves, or queries the model with SysML2Tools
+    // MainWindowShell checks custom-view validation results by SysML2Tools diagnostic severity
     dependency MainWindowShell to OtsDependencies::SysML2Tools;
 }

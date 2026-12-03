@@ -13,6 +13,6 @@ package SysML2Workbench_DiagnosticsListView {
         }
     }
 
-    // DiagnosticsListView parses, resolves, or queries the model with SysML2Tools
+    // DiagnosticsListView presents SysML2Tools diagnostics
     dependency DiagnosticsListView to OtsDependencies::SysML2Tools;
 }

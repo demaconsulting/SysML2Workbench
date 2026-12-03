@@ -11,7 +11,7 @@ sections:
                 justification: |
                   The diagnostics panel depends on a unified diagnostic source instead of separate per-file error lists.
                 children:
-                  - 'SysML2Tools-LoadWorkspaceModels'
+                  - 'SysML2Tools-ModelAccess'
                 tests:
                   - 'WorkspaceState_CombinesAllFileDiagnostics'
 

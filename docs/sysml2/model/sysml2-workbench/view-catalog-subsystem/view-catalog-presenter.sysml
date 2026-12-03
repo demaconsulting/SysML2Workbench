@@ -13,6 +13,6 @@ package SysML2Workbench_ViewCatalogPresenter {
         }
     }
 
-    // ViewCatalogPresenter parses, resolves, or queries the model with SysML2Tools
+    // ViewCatalogPresenter lists workspace views with the SysML2Tools DiagramRenderer
     dependency ViewCatalogPresenter to OtsDependencies::SysML2Tools;
 }

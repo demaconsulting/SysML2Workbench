@@ -13,6 +13,6 @@ package SysML2Workbench_WorkspaceSourceSet {
         }
     }
 
-    // WorkspaceSourceSet parses, resolves, or queries the model with SysML2Tools
+    // WorkspaceSourceSet discovers model files with the SysML2Tools GlobFileCollector
     dependency WorkspaceSourceSet to OtsDependencies::SysML2Tools;
 }

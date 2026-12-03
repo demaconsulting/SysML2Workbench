@@ -12,7 +12,4 @@ package SysML2Workbench_AboutDialog {
             requirementFiles = ("docs/reqstream/sysml2-workbench/app-shell-subsystem/about-dialog.yaml");
         }
     }
-
-    // AboutDialog hosts its views and controls in Avalonia
-    dependency AboutDialog to OtsDependencies::Avalonia;
 }

@@ -13,6 +13,6 @@ package SysML2Workbench_WorkspaceModel {
         }
     }
 
-    // WorkspaceModel parses, resolves, or queries the model with SysML2Tools
+    // WorkspaceModel loads and resolves the workspace with the SysML2Tools WorkspaceLoader
     dependency WorkspaceModel to OtsDependencies::SysML2Tools;
 }

@@ -13,6 +13,6 @@ package SysML2Workbench_DiagnosticsAggregator {
         }
     }
 
-    // DiagnosticsAggregator parses, resolves, or queries the model with SysML2Tools
+    // DiagnosticsAggregator collects SysML2Tools diagnostics
     dependency DiagnosticsAggregator to OtsDependencies::SysML2Tools;
 }

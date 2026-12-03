@@ -15,20 +15,29 @@ namespace OtsSoftwareTests;
 public sealed class MaterialIconsTests
 {
     /// <summary>
-    ///     Validates that every icon kind the workbench's menus, toolbars, and workspace tree use resolves to
-    ///     non-empty SVG path data from the package's icon data provider, so no icon renders blank.
+    ///     Validates that every icon kind used in the workbench's sources (menus, toolbars, panels, dialogs, and the
+    ///     workspace tree) resolves to non-empty, distinct SVG path data from the package's icon data provider, so
+    ///     no icon renders blank.
     /// </summary>
     [Fact]
     public void IconKinds_UsedByWorkbench_ProvideGlyphPathData()
     {
-        // Arrange: the kinds used by the workspace tree (WorkspacePanelToolViewModel) and the main window menus
+        // Arrange: every kind used in src - each Kind="..." in the .axaml views and each MaterialIconKind.X in
+        // the view models (keep in step when an icon is added)
         var kinds = new[]
         {
-            MaterialIconKind.Folder,
-            MaterialIconKind.FileOutline,
-            MaterialIconKind.FolderOpenOutline,
+            MaterialIconKind.AlertCircleOutline,
+            MaterialIconKind.CloseBoxMultipleOutline,
             MaterialIconKind.ContentCopy,
+            MaterialIconKind.ExitToApp,
+            MaterialIconKind.FileOutline,
             MaterialIconKind.FileTree,
+            MaterialIconKind.Folder,
+            MaterialIconKind.FolderOpenOutline,
+            MaterialIconKind.InformationOutline,
+            MaterialIconKind.Magnify,
+            MaterialIconKind.PencilRuler,
+            MaterialIconKind.ViewList,
         };
 
         // Act

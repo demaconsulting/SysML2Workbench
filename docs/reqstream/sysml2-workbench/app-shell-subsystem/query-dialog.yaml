@@ -107,7 +107,6 @@ sections:
                   end-to-end against a headless Avalonia stack catches menu/dialog/clipboard wiring regressions
                   the pure view-model tests cannot see.
                 children:
-                  - 'Avalonia-HostDesktopShell'
                   - 'CommunityToolkitMvvm-NotifySelectionChanges'
                 tests:
                   - 'QueryDialog_SelectDescribeAndCopyAsMarkdown_PlacesRenderedMarkdownOnClipboard'

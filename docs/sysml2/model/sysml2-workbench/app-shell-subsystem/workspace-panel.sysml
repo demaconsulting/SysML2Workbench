@@ -13,9 +13,6 @@ package SysML2Workbench_WorkspacePanel {
         }
     }
 
-    // WorkspacePanel hosts its views and controls in Avalonia
-    dependency WorkspacePanel to OtsDependencies::Avalonia;
-
     // WorkspacePanel generates its observable view-model properties with CommunityToolkit.Mvvm
     dependency WorkspacePanel to OtsDependencies::CommunityToolkitMvvm;
 

@@ -13,6 +13,6 @@ package SysML2Workbench_SysmlSnippetGenerator {
         }
     }
 
-    // SysmlSnippetGenerator parses, resolves, or queries the model with SysML2Tools
+    // SysmlSnippetGenerator writes expose clauses from the SysML2Tools ExposeRecursionKind
     dependency SysmlSnippetGenerator to OtsDependencies::SysML2Tools;
 }

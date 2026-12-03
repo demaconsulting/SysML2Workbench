@@ -1,7 +1,10 @@
+using DemaConsulting.SysML2Tools.Filtering;
 using DemaConsulting.SysML2Tools.Io;
 using DemaConsulting.SysML2Tools.Parser;
 using DemaConsulting.SysML2Tools.Query;
+using DemaConsulting.SysML2Tools.Rendering;
 using DemaConsulting.SysML2Tools.Semantic;
+using DemaConsulting.SysML2Tools.Semantic.Model;
 using DemaConsulting.SysML2Tools.Stdlib;
 using DemaConsulting.SysML2Workbench;
 
@@ -225,5 +228,51 @@ public sealed class SysML2ToolsTests : IDisposable
         Assert.Equal(
             ["Chain::Assembly::b", "Chain::Assembly::c"],
             depthTwo.Entries.Select(entry => entry.QualifiedName).Order());
+    }
+
+    /// <summary>
+    ///     Validates the SysML2Tools types and helpers that the workbench's units consume without loading,
+    ///     rendering, or querying themselves: the parse diagnostics of a broken file (<see cref="SysmlDiagnostic" />
+    ///     with <see cref="DiagnosticSeverity.Error" />), the view list (<see cref="DiagramRenderer.GetViewIdentities" />),
+    ///     a view node's expose recursion kind (<see cref="SysmlViewNode" />, <see cref="ExposeRecursionKind" />),
+    ///     and filter-expression parsing (<see cref="FilterExpressionParser" />).
+    /// </summary>
+    [Fact]
+    public async Task ModelAccess_WorkspaceWithViewAndError_ProvidesViewsDiagnosticsAndFilters()
+    {
+        // Arrange: a valid view in one file and a syntax error in another
+        await File.WriteAllTextAsync(
+            PathHelpers.SafePathCombine(_tempRoot, "Sample.sysml"),
+            "package Sample {\n"
+            + "    part def Engine;\n"
+            + "    view EngineView {\n"
+            + "        expose Sample::**;\n"
+            + "        render asGeneralDiagram;\n"
+            + "    }\n"
+            + "}\n",
+            TestContext.Current.CancellationToken);
+        var brokenPath = PathHelpers.SafePathCombine(_tempRoot, "Broken.sysml");
+        await File.WriteAllTextAsync(brokenPath, "package Broken {\n    part def\n", TestContext.Current.CancellationToken);
+        var discoveredFiles = GlobFileCollector.Collect(["**/*.sysml"], [], _tempRoot);
+        var (symbolTable, _) = StdlibProvider.GetSymbolTable();
+
+        // Act
+        var loadResult = await WorkspaceLoader.LoadAsync(discoveredFiles, symbolTable);
+        var identities = DiagramRenderer.GetViewIdentities(loadResult.Workspace!);
+        var viewNode = Assert.IsType<SysmlViewNode>(loadResult.Workspace!.Declarations["Sample::EngineView"]);
+        var validFilter = FilterExpressionParser.Parse("@Safety");
+        var invalidFilter = FilterExpressionParser.Parse("(");
+
+        // Assert: the broken file is reported as an error diagnostic, the view is listed with its expose kind,
+        // and the filter parser accepts a valid expression and reports an invalid one
+        Assert.Contains(
+            loadResult.Diagnostics,
+            diagnostic => diagnostic.Severity == DiagnosticSeverity.Error
+                && Path.GetFileName(diagnostic.FilePath) == "Broken.sysml");
+        Assert.Contains(identities, identity => identity.QualifiedName == "Sample::EngineView");
+        Assert.Equal(ExposeRecursionKind.MembershipRecursive, Assert.Single(viewNode.ExposeMembers).RecursionKind);
+        Assert.NotNull(validFilter.Expression);
+        Assert.Null(invalidFilter.Expression);
+        Assert.NotEmpty(invalidFilter.Diagnostics);
     }
 }

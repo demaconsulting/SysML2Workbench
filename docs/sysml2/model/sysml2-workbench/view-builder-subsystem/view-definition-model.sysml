@@ -13,6 +13,6 @@ package SysML2Workbench_ViewDefinitionModel {
         }
     }
 
-    // ViewDefinitionModel parses, resolves, or queries the model with SysML2Tools
+    // ViewDefinitionModel validates expose targets and filters with SysML2Tools
     dependency ViewDefinitionModel to OtsDependencies::SysML2Tools;
 }

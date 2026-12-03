@@ -37,6 +37,7 @@ sections:
           - 'SysML2Workbench-ViewBuilderSubsystem-GenerateCustomViewSnippet'
           - 'SysML2Workbench-LayoutRenderingSubsystem-RenderCustomView'
           - 'SysML2Workbench-AppShellSubsystem-HostCustomViewWorkflow'
+          - 'Avalonia-CopyDiagramAsSysmlViaContextMenu'
         tests:
           - 'BuildCustomView_PreviewsAndExportsSnippet'
 
@@ -64,6 +65,11 @@ sections:
           - 'SysML2Workbench-AppShellSubsystem-DefaultSidebarPanel'
           - 'SysML2Workbench-AppShellSubsystem-ShowActiveDocumentStatus'
           - 'SysML2Workbench-AppShellSubsystem-PresentAboutDialog'
+          - 'Avalonia-HostDesktopShell'
+          - 'AvaloniaEdit-RenderReadOnlySyntaxHighlightedText'
+          - 'AvaloniaEdit-LoadEmbeddedSysmlHighlighting'
+          - 'Dock-PersistEmptyDocumentArea'
+          - 'SvgSkia-DisplaySvgDiagrams'
         tests:
           - 'StartSession_OpensShellAndWritesOperationalLogs'
 

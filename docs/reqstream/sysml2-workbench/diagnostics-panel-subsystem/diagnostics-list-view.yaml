@@ -11,7 +11,7 @@ sections:
                 justification: |
                   Users need enough structured detail in the diagnostics list to understand and act on workspace problems.
                 children:
-                  - 'SysML2Tools-LoadWorkspaceModels'
+                  - 'SysML2Tools-ModelAccess'
                 tests:
                   - 'BindDiagnostics_ShowsSeverityMessageAndLocation'
 
