@@ -12,4 +12,7 @@ package SysML2Workbench_SysmlSnippetGenerator {
             requirementFiles = ("docs/reqstream/sysml2-workbench/view-builder-subsystem/sysml-snippet-generator.yaml");
         }
     }
+
+    // SysmlSnippetGenerator parses, resolves, or queries the model with SysML2Tools
+    dependency SysmlSnippetGenerator to OtsDependencies::SysML2Tools;
 }

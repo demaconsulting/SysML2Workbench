@@ -10,6 +10,8 @@ sections:
                 title: 'The SysmlSnippetGenerator shall emit copy-pasteable SysML view text for the current custom view definition.'
                 justification: |
                   The product uses generated standard SysML text as the persistence path for GUI-authored custom views.
+                children:
+                  - 'SysML2Tools-LoadWorkspaceModels'
                 tests:
                   - 'ExportDefinition_EmitsSysmlViewSnippet'
 

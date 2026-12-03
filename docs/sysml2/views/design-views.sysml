@@ -41,4 +41,9 @@ package SysML2WorkbenchDesignViews {
         view ElementPickerSubsystemView {
             expose ElementPickerSubsystem;
         }
+
+        view ToolchainView : InterconnectionView {
+            expose OtsTools::Toolchain;
+            filter not (@SysML::Documentation);
+        }
 }

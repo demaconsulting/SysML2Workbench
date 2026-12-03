@@ -23,8 +23,11 @@ integration without affecting runtime architecture.
 
 ### Integration Pattern
 
-The repository consumes xUnit v3 only inside its verification projects.
-Production code has no runtime dependency on the framework. Test classes
+xUnit is an OTS tool: the repository consumes xUnit v3 (`xunit.v3` with
+`xunit.runner.visualstudio` on VSTest, and `Avalonia.Headless.XUnit` for the
+headless UI and OTS tests) only inside its verification projects, and it never
+ships. Production code has no runtime dependency on the framework, and the CI
+test run itself is its qualification evidence. Test classes
 arrange local units and their OTS collaborators, execute representative
 workflows, and assert on observable outputs such as diagnostics, generated
 SysML snippets, or rendered SVG. Framework initialization follows the normal

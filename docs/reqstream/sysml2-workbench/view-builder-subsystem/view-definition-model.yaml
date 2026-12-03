@@ -17,6 +17,8 @@ sections:
                 title: 'The ViewDefinitionModel shall store one or more selected expose targets for the custom view definition.'
                 justification: |
                   The architecture explicitly supports multi-target expose semantics, so the unit must preserve multiple selected targets.
+                children:
+                  - 'SysML2Tools-GenerateViewLayouts'
                 tests:
                   - 'AddExposeTarget_StoresMultipleExposeTargetsWithoutDuplicates'
                   - 'RemoveExposeTarget_RemovesOnlyMatchingSelection'

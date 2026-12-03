@@ -12,4 +12,13 @@ package SysML2Workbench_QueryDialog {
             requirementFiles = ("docs/reqstream/sysml2-workbench/app-shell-subsystem/query-dialog.yaml");
         }
     }
+
+    // QueryDialog hosts its views and controls in Avalonia
+    dependency QueryDialog to OtsDependencies::Avalonia;
+
+    // QueryDialog generates its observable view-model properties with CommunityToolkit.Mvvm
+    dependency QueryDialog to OtsDependencies::CommunityToolkitMvvm;
+
+    // QueryDialog parses, resolves, or queries the model with SysML2Tools
+    dependency QueryDialog to OtsDependencies::SysML2Tools;
 }

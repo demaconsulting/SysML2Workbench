@@ -10,6 +10,9 @@ sections:
                 title: 'The MainWindowShell shall arrange the primary workspace, view selection, diagram, custom-view, and diagnostics regions within the desktop window.'
                 justification: |
                   The shell unit is responsible for turning the subsystem's capabilities into a usable desktop layout.
+                children:
+                  - 'Avalonia-HostInteractiveDiagramSurface'
+                  - 'Dock-PersistEmptyDocumentArea'
                 tests:
                   - 'Startup_ArrangesPrimaryWorkspaceAndDiagramRegions'
 
@@ -38,6 +41,8 @@ sections:
                 title: 'The MainWindowShell shall support adding and removing individual file and folder workspace sources, additively watching and unwatching each source, and raising SourcesChanged whenever the source set changes.'
                 justification: |
                   Users build up a workspace from an arbitrary combination of files and folders rather than a single root folder, and every panel needs a reliable notification to stay synchronized as sources come and go.
+                children:
+                  - 'SysML2Tools-LoadWorkspaceModels'
                 tests:
                   - 'AddFolderSourceAsync_SecondDistinctFolder_IsAdditiveAndWatchesBothSources'
                   - 'SourcesChanged_RaisedOnAdd_NotRaisedAtConstruction'
@@ -55,6 +60,8 @@ sections:
                 title: 'The MainWindowShell shall derive and export a SysML view snippet for any open diagram tab whose originating view definition can be determined, and shall report that a tab has no derivable definition rather than throwing.'
                 justification: |
                   Every diagram tab - predefined view or custom-view-builder preview - supports a "Copy as SysML" context-menu action that reuses the existing SysmlSnippetGenerator, and a tab whose definition cannot be derived (for example an unscoped predefined view with zero expose members, or an unrendered custom-preview tab) must disable that action gracefully instead of crashing.
+                children:
+                  - 'Avalonia-CopyDiagramAsSysmlViaContextMenu'
                 tests:
                   - 'ExportTabAsSysmlSnippet_PredefinedViewTab_ReturnsSnippet'
                   - 'ExportTabAsSysmlSnippet_CustomPreviewTab_ReturnsSnippet'
@@ -81,6 +88,9 @@ sections:
                 title: 'The MainWindowShell shall open a read-only source-text tab for a given file path, reusing an already-open tab for the same path instead of duplicating it, and shall resolve an open source-text tab''s file path on request.'
                 justification: |
                   Double-clicking a .sysml file in the workspace tree must open its raw text in its own tab without duplicating tabs on repeated double-clicks, and the resulting view model needs a way to resolve which file it displays without MainWindowShell exposing OpenTabs internals further.
+                children:
+                  - 'AvaloniaEdit-RenderReadOnlySyntaxHighlightedText'
+                  - 'AvaloniaEdit-LoadEmbeddedSysmlHighlighting'
                 tests:
                   - 'OpenSourceTextTab_NewFile_CreatesOneNewActiveTab'
                   - 'OpenSourceTextTab_SamePathTwice_RefocusesExistingTabWithoutDuplicating'

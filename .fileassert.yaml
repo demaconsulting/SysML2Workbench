@@ -1,12 +1,22 @@
 ---
 # FileAssert document validation tests for SysML2Workbench.
 # Tests are tagged by document group to allow per-group execution during the build pipeline.
-# Tags: build-notes, code-quality, code-review, design, verification, user-guide, requirements.
+# Tags: sonarscanner, build-notes, code-quality, code-review, design, verification, user-guide, requirements.
 #
 # NOTE: build-notes through user-guide tests provide OTS evidence for Pandoc and WeasyPrint
 # and run before ReqStream. The requirements tests run after ReqStream and validate the
 # final outputs, but do not contribute to OTS requirements evidence.
 tests:
+
+  # --- SONARSCANNER ANALYSIS ---
+  - name: SonarScanner_AnalysisSubmitted
+    description: SonarScanner submitted the analysis of the build to SonarCloud
+    tags: [sonarscanner]
+    files:
+      - pattern: ".sonarqube/**/report-task.txt"
+        count: 1
+        text:
+          - contains: "ceTaskId="
 
   # --- BUILD NOTES ---
   - name: Pandoc_BuildNotesHtml
@@ -162,6 +172,76 @@ tests:
             min: 3  # TODO: Adjust minimum page count once document is populated
           text:
             - contains: Design
+  - name: SysML2Tools_DesignDiagramsSvg
+    description: Software Structure diagrams were rendered by SysML2Tools
+    tags: [design]
+    files:
+      - pattern: docs/design/generated/SoftwareStructureView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/SysML2WorkbenchView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/WorkspaceSubsystemView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/ViewCatalogSubsystemView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/ViewBuilderSubsystemView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/LayoutRenderingSubsystemView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/DiagnosticsPanelSubsystemView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/LoggingSubsystemView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/AppShellSubsystemView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/ElementPickerSubsystemView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
+      - pattern: docs/design/generated/ToolchainView.svg
+        count: 1
+        min-size: 100
+        xml:
+          - query: "//*[local-name()='svg']"
+            count: 1
 
   # --- VERIFICATION ---
   - name: Pandoc_VerificationHtml

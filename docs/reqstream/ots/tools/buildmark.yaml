@@ -1,0 +1,20 @@
+---
+# BuildMark OTS tool requirements
+#
+# Requirements for the BuildMark tool that writes the build notes from GitHub Actions metadata.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'BuildMark Requirements'
+        requirements:
+          - id: 'BuildMark-ReportGeneration'
+            title: 'BuildMark shall generate a Markdown build-notes document from the GitHub repository and workflow metadata.'
+            justification: |
+              The build-docs job runs 'dotnet buildmark --build-version <version> --report docs/build_notes/generated/build_notes.md',
+              whose output is compiled into the Build Notes document of every release.
+            tags: [ots]
+            tests:
+              - 'BuildMark_MarkdownReportGeneration'
+              - 'BuildMark_GitIntegration'
+              - 'BuildMark_IssueTracking'

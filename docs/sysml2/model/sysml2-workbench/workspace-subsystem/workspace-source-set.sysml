@@ -12,4 +12,7 @@ package SysML2Workbench_WorkspaceSourceSet {
             requirementFiles = ("docs/reqstream/sysml2-workbench/workspace-subsystem/workspace-source-set.yaml");
         }
     }
+
+    // WorkspaceSourceSet parses, resolves, or queries the model with SysML2Tools
+    dependency WorkspaceSourceSet to OtsDependencies::SysML2Tools;
 }

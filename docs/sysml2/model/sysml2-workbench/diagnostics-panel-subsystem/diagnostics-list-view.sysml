@@ -12,4 +12,7 @@ package SysML2Workbench_DiagnosticsListView {
             requirementFiles = ("docs/reqstream/sysml2-workbench/diagnostics-panel-subsystem/diagnostics-list-view.yaml");
         }
     }
+
+    // DiagnosticsListView parses, resolves, or queries the model with SysML2Tools
+    dependency DiagnosticsListView to OtsDependencies::SysML2Tools;
 }

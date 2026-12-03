@@ -12,4 +12,16 @@ package SysML2Workbench_WorkspacePanel {
             requirementFiles = ("docs/reqstream/sysml2-workbench/app-shell-subsystem/workspace-panel.yaml");
         }
     }
+
+    // WorkspacePanel hosts its views and controls in Avalonia
+    dependency WorkspacePanel to OtsDependencies::Avalonia;
+
+    // WorkspacePanel generates its observable view-model properties with CommunityToolkit.Mvvm
+    dependency WorkspacePanel to OtsDependencies::CommunityToolkitMvvm;
+
+    // WorkspacePanel derives its dockable view models from Dock
+    dependency WorkspacePanel to OtsDependencies::Dock;
+
+    // WorkspacePanel labels its tree nodes with Material icons
+    dependency WorkspacePanel to OtsDependencies::MaterialIcons;
 }

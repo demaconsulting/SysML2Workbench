@@ -17,6 +17,8 @@ sections:
                 title: 'The WorkspaceModel shall load the set of model files handed to it by a WorkspaceSourceResolution, including SysML import resolution.'
                 justification: |
                   The workbench must mirror the multi-file loading behavior users expect from existing SysML2Tools workflows, while leaving file discovery itself to WorkspaceSourceSet.
+                children:
+                  - 'SysML2Tools-LoadWorkspaceModels'
                 tests:
                   - 'LoadWorkspaceAsync_FindsDiscoveredAndImportedFiles'
 

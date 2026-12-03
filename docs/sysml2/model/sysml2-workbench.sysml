@@ -28,5 +28,13 @@ package SysML2Workbench {
         part loggingSubsystem: LoggingSubsystem;
         part elementPickerSubsystem: ElementPickerSubsystem;
         part appShellSubsystem: AppShellSubsystem;
+        part avalonia: Avalonia;
+        part avaloniaEdit: AvaloniaEdit;
+        part communityToolkitMvvm: CommunityToolkitMvvm;
+        part dock: Dock;
+        part materialIcons: MaterialIcons;
+        part renderingLibrary: Rendering;
+        part svgSkia: SvgSkia;
+        part sysml2Tools: SysML2Tools;
     }
 }

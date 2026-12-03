@@ -12,4 +12,7 @@ package SysML2Workbench_ViewCatalogPresenter {
             requirementFiles = ("docs/reqstream/sysml2-workbench/view-catalog-subsystem/view-catalog-presenter.yaml");
         }
     }
+
+    // ViewCatalogPresenter parses, resolves, or queries the model with SysML2Tools
+    dependency ViewCatalogPresenter to OtsDependencies::SysML2Tools;
 }

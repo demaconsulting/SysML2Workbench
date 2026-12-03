@@ -27,6 +27,9 @@ sections:
                   narrowing by kind (part def / part / package / ...) and/or by name substring is what makes
                   a filter-only control (such as the Query dialog''s "List" Query Type) practical without
                   scrolling through the entire workspace.
+                children:
+                  - 'Avalonia-HostDesktopShell'
+                  - 'CommunityToolkitMvvm-NotifySelectionChanges'
                 tests:
                   - 'ElementFilterViewModel_DisplayedItems_DefaultPartChip_ShowsOnlyPartUsages'
                   - 'ElementFilterViewModel_DisplayedItems_NoChips_ShowsAllCandidates'

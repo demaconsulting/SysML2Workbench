@@ -39,6 +39,9 @@ drive the same application on all three desktop platforms through a common
 
 ### Integration Pattern
 
+Appium is an OTS tool: it is used only by the integration test tier and never
+ships, and the CI integration test run itself is its qualification evidence.
+
 `test/DemaConsulting.SysML2Workbench.IntegrationTests` has no `ProjectReference`
 to the local UI project: it drives the compiled application externally as a
 black-box system-level tier, per `testing-principles.md`'s hierarchy-boundary

@@ -1,0 +1,21 @@
+---
+# CanvasNet OTS tool requirements
+#
+# Requirements for the CanvasNet tool that draws the diagrams of the documents through its Pandoc filter.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'CanvasNet Requirements'
+        requirements:
+          - id: 'CanvasNet-PandocFilter'
+            title: 'CanvasNet shall render the diagrams and pictures of the Markdown documents through its Pandoc filter.'
+            justification: |
+              Every document definition runs docs/filters/canvasnet.lua, which starts 'canvasnet pandoc-filter' to draw
+              Mermaid blocks and the rendered SVG views into the HTML that WeasyPrint turns into PDF. A broken filter would
+              break or silently degrade every release document.
+            tags: [ots]
+            tests:
+              - 'CanvasNetTool_PandocFilter'
+              - 'CanvasNetTool_RenderMermaid'
+              - 'CanvasNetTool_RenderSvg'

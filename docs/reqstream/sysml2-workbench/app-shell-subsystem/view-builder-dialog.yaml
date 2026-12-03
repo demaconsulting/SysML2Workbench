@@ -34,6 +34,10 @@ sections:
                   instead of crashing the dialog. A user editing a previously-valid definition into an invalid
                   one (for example removing all expose targets) must not be misled by a stale, previously
                   rendered diagram that no longer matches the current configuration.
+                children:
+                  - 'CommunityToolkitMvvm-GenerateObservablePanelProperties'
+                  - 'SvgSkia-DisplaySvgDiagrams'
+                  - 'SysML2Tools-GenerateViewLayouts'
                 tests:
                   - 'SetViewKind_UpdatesDefinitionAndRaisesPreviewChanged'
                   - 'SetFilterExpression_UpdatesDefinitionAndRaisesPreviewChanged'
@@ -66,6 +70,8 @@ sections:
                   Unlike the long-lived docked panel view model it supersedes, the dialog is short-lived
                   (opened, edited, closed/committed), and the user expects each open to start from a clean
                   composition rather than resuming a previous, possibly-cancelled session.
+                children:
+                  - 'Avalonia-HostDesktopShell'
                 tests:
                   - 'Construction_FreshInstance_DoesNotCarryOverPriorInstanceSelections'
 

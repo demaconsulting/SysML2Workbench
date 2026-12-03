@@ -12,6 +12,8 @@ sections:
                   Users need a standard way to identify which build of the application they are
                   running and who owns/licenses it, without requiring a hard-coded version string
                   that would drift from the actual CI-stamped build.
+                children:
+                  - 'Avalonia-HostDesktopShell'
                 tests:
                   - 'Construction_ExposesApplicationNameAndTagline'
                   - 'Construction_ExposesVersionFromAssembly'

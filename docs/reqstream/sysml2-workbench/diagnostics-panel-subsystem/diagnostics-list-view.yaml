@@ -10,6 +10,8 @@ sections:
                 title: 'The DiagnosticsListView shall display each diagnostic''s severity, message text, file path, line, and column when available.'
                 justification: |
                   Users need enough structured detail in the diagnostics list to understand and act on workspace problems.
+                children:
+                  - 'SysML2Tools-LoadWorkspaceModels'
                 tests:
                   - 'BindDiagnostics_ShowsSeverityMessageAndLocation'
 

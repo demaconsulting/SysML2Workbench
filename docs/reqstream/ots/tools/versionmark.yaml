@@ -1,0 +1,19 @@
+---
+# VersionMark OTS tool requirements
+#
+# Requirements for the VersionMark tool that records the tool versions of each CI job.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'VersionMark Requirements'
+        requirements:
+          - id: 'VersionMark-Report'
+            title: 'VersionMark shall capture the tool versions of each CI job and publish them as a Markdown report.'
+            justification: |
+              Each CI job runs 'versionmark --capture', and the build-docs job publishes the captured versions into the
+              Build Notes document, so every release records the tools that built it.
+            tags: [ots]
+            tests:
+              - 'VersionMark_CapturesVersions'
+              - 'VersionMark_GeneratesMarkdownReport'

@@ -12,4 +12,10 @@ package SysML2Workbench_LayoutInvoker {
             requirementFiles = ("docs/reqstream/sysml2-workbench/layout-rendering-subsystem/layout-invoker.yaml");
         }
     }
+
+    // LayoutInvoker renders layouts to SVG with DemaConsulting.Rendering
+    dependency LayoutInvoker to OtsDependencies::Rendering;
+
+    // LayoutInvoker parses, resolves, or queries the model with SysML2Tools
+    dependency LayoutInvoker to OtsDependencies::SysML2Tools;
 }

@@ -1,0 +1,25 @@
+---
+# WeasyPrint OTS tool requirements
+#
+# Requirements for the WeasyPrint tool that converts the HTML documents to PDF.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'WeasyPrint Requirements'
+        requirements:
+          - id: 'WeasyPrint-PdfConversion'
+            title: 'WeasyPrint shall convert the HTML documents to PDF.'
+            justification: |
+              The build-docs job runs WeasyPrint on each generated HTML document. FileAssert checks that each PDF exists,
+              has the expected metadata and at least one page, and contains the expected text. The requirements and
+              trace-matrix PDFs are generated after ReqStream publishes, so their checks cannot be evidence here.
+            tags: [ots]
+            tests:
+              - 'WeasyPrint_BuildNotesPdf'
+              - 'WeasyPrint_CodeQualityPdf'
+              - 'WeasyPrint_ReviewPlanPdf'
+              - 'WeasyPrint_ReviewReportPdf'
+              - 'WeasyPrint_DesignPdf'
+              - 'WeasyPrint_VerificationPdf'
+              - 'WeasyPrint_UserGuidePdf'

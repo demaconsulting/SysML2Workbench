@@ -12,4 +12,7 @@ package SysML2Workbench_SvgCanvasHost {
             requirementFiles = ("docs/reqstream/sysml2-workbench/layout-rendering-subsystem/svg-canvas-host.yaml");
         }
     }
+
+    // SvgCanvasHost hosts its views and controls in Avalonia
+    dependency SvgCanvasHost to OtsDependencies::Avalonia;
 }

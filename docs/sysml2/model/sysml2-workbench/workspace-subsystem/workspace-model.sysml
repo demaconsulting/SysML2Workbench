@@ -12,4 +12,7 @@ package SysML2Workbench_WorkspaceModel {
             requirementFiles = ("docs/reqstream/sysml2-workbench/workspace-subsystem/workspace-model.yaml");
         }
     }
+
+    // WorkspaceModel parses, resolves, or queries the model with SysML2Tools
+    dependency WorkspaceModel to OtsDependencies::SysML2Tools;
 }
