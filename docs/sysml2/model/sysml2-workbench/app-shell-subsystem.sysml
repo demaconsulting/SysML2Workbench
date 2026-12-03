@@ -4,6 +4,13 @@ package SysML2Workbench_AppShellSubsystem {
     public import SysML2Workbench_AboutDialog::*;
     public import SysML2Workbench_ViewBuilderDialog::*;
     public import SysML2Workbench_QueryDialog::*;
+    public import SysML2Workbench_MainWindow::*;
+    public import SysML2Workbench_DiagramDocument::*;
+    public import SysML2Workbench_SourceTextDocument::*;
+    public import SysML2Workbench_ClipboardService::*;
+    public import SysML2Workbench_PredefinedViewsPanel::*;
+    public import SysML2Workbench_DiagnosticsPanel::*;
+    public import SysML2Workbench_ApplicationHost::*;
     private import SoftwareItemMetadata::*;
 
     part def AppShellSubsystem {
@@ -21,5 +28,12 @@ package SysML2Workbench_AppShellSubsystem {
         part aboutDialog: AboutDialog;
         part viewBuilderDialog: ViewBuilderDialog;
         part queryDialog: QueryDialog;
+        part mainWindow: MainWindow;
+        part diagramDocument: DiagramDocument;
+        part sourceTextDocument: SourceTextDocument;
+        part clipboardService: ClipboardService;
+        part predefinedViewsPanel: PredefinedViewsPanel;
+        part diagnosticsPanel: DiagnosticsPanel;
+        part applicationHost: ApplicationHost;
     }
 }

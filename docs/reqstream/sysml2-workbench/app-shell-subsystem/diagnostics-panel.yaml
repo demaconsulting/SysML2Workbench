@@ -1,0 +1,29 @@
+---
+sections:
+  - title: 'SysML2Workbench Requirements'
+    sections:
+      - title: 'AppShellSubsystem Requirements'
+        sections:
+          - title: 'DiagnosticsPanel Requirements'
+            requirements:
+              - id: 'SysML2Workbench-AppShellSubsystem-DiagnosticsPanel-ListWorkspaceDiagnostics'
+                title: 'The DiagnosticsPanel shall list the workspace diagnostics, and shall refresh the list whenever the workspace sources change.'
+                justification: |
+                  Users need to see the problems of the whole workspace in one place, and the list must follow the
+                  sources they add and remove.
+                children:
+                  - 'Avalonia-HostDesktopShell'
+                  - 'CommunityToolkitMvvm-GenerateObservablePanelProperties'
+                  - 'Dock-ComposeResizableDockLayout'
+                  - 'SysML2Tools-ModelAccess'
+                tests:
+                  - 'SourcesChanged_WorkspaceWithErrors_ListsDiagnostics'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-DiagnosticsPanel-DistinguishEmptyStates'
+                title: 'The DiagnosticsPanel shall show one message when the workspace has no sources and a different message when the workspace has sources but no diagnostics.'
+                justification: |
+                  An empty list means different things before anything is opened and after a clean load, and the
+                  user needs to tell those two facts apart.
+                tests:
+                  - 'Construction_EmptyWorkspace_ShowsEmptyWorkspaceMessage'
+                  - 'SourcesChanged_CleanWorkspace_ShowsNoIssuesMessage'

@@ -1,0 +1,32 @@
+---
+sections:
+  - title: 'SysML2Workbench Requirements'
+    sections:
+      - title: 'AppShellSubsystem Requirements'
+        sections:
+          - title: 'SourceTextDocument Requirements'
+            requirements:
+              - id: 'SysML2Workbench-AppShellSubsystem-SourceTextDocument-ShowFileText'
+                title: 'The SourceTextDocument shall show the text of its tab''s file as read-only text titled with the file name, and shall show a readable error message instead when the file cannot be read.'
+                justification: |
+                  Users open a workspace file to read its source next to its diagrams; the viewer must not let
+                  them edit it by accident, and a deleted or locked file must not crash the application.
+                children:
+                  - 'AvaloniaEdit-RenderReadOnlySyntaxHighlightedText'
+                  - 'Dock-ComposeResizableDockLayout'
+                tests:
+                  - 'Text_OpenedFile_MatchesFileContents'
+                  - 'Title_OpenedFile_EqualsFileName'
+                  - 'Text_DeletedFile_ProducesFriendlyErrorMessage_DoesNotThrow'
+                  - 'SourceTextDocumentView_OpenedFile_ShowsReadOnlySysmlHighlightedText'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-SourceTextDocument-HighlightSysmlSyntax'
+                title: 'The SourceTextDocument shall apply the SysML v2 syntax-highlighting definition to the text it shows.'
+                justification: |
+                  Highlighted keywords, comments, and strings make SysML v2 source much easier to read than
+                  plain text.
+                children:
+                  - 'AvaloniaEdit-LoadEmbeddedSysmlHighlighting'
+                  - 'SysML2Tools-ProvideLexerKeywords'
+                tests:
+                  - 'SourceTextDocumentView_OpenedFile_ShowsReadOnlySysmlHighlightedText'

@@ -11,6 +11,17 @@ sections:
             children:
               - 'SysML2Workbench-AppShellSubsystem-MainWindowShell-ArrangePrimaryRegions'
               - 'SysML2Workbench-AppShellSubsystem-MainWindowShell-ManageViewTabs'
+              - 'SysML2Workbench-AppShellSubsystem-MainWindow-ComposeDockLayout'
+              - 'SysML2Workbench-AppShellSubsystem-MainWindow-TogglePanelsFromViewMenu'
+              - 'SysML2Workbench-AppShellSubsystem-MainWindow-PresentShellTabsAsDocuments'
+              - 'SysML2Workbench-AppShellSubsystem-DiagramDocument-DisplayDiagram'
+              - 'SysML2Workbench-AppShellSubsystem-DiagramDocument-PanAndZoomDiagram'
+              - 'SysML2Workbench-AppShellSubsystem-PredefinedViewsPanel-ListAvailableViews'
+              - 'SysML2Workbench-AppShellSubsystem-PredefinedViewsPanel-RenderSelectedView'
+              - 'SysML2Workbench-AppShellSubsystem-DiagnosticsPanel-ListWorkspaceDiagnostics'
+              - 'SysML2Workbench-AppShellSubsystem-DiagnosticsPanel-DistinguishEmptyStates'
+              - 'SysML2Workbench-AppShellSubsystem-ApplicationHost-ApplyControlStyles'
+              - 'SysML2Workbench-AppShellSubsystem-ApplicationHost-ResolveViewsForViewModels'
             tests:
               - 'Startup_ShowsWorkspaceDiagramAndDiagnosticsRegions'
 
@@ -20,6 +31,7 @@ sections:
               Navigation across tabs and panels requires the shell to keep the current session context synchronized for the user.
             children:
               - 'SysML2Workbench-AppShellSubsystem-MainWindowShell-SynchronizeSessionState'
+              - 'SysML2Workbench-AppShellSubsystem-ApplicationHost-MarshalNotificationsToUiThread'
             tests:
               - 'SessionChanges_SynchronizeShellState'
 
@@ -39,6 +51,9 @@ sections:
               - 'SysML2Workbench-AppShellSubsystem-ViewBuilderDialog-ManageExposeTargets'
               - 'SysML2Workbench-AppShellSubsystem-ViewBuilderDialog-FreshInstancePerOpen'
               - 'SysML2Workbench-AppShellSubsystem-ViewBuilderDialog-FilterExposeTargetsByTypeAndText'
+              - 'SysML2Workbench-AppShellSubsystem-DiagramDocument-CopyAsSysml'
+              - 'SysML2Workbench-AppShellSubsystem-ClipboardService-CopyTextToClipboard'
+              - 'SysML2Workbench-AppShellSubsystem-ClipboardService-ReportUnavailableClipboard'
             tests:
               - 'CustomViewWorkflow_PreviewsAndExportsFromShell'
 
@@ -56,6 +71,9 @@ sections:
               - 'SysML2Workbench-AppShellSubsystem-WorkspacePanel-RefreshOnSourcesChanged'
               - 'SysML2Workbench-AppShellSubsystem-WorkspacePanel-WireAddRemoveCommands'
               - 'SysML2Workbench-AppShellSubsystem-WorkspacePanel-ResolveOpenableFile'
+              - 'SysML2Workbench-AppShellSubsystem-MainWindow-RouteFileMenuCommands'
+              - 'SysML2Workbench-AppShellSubsystem-SourceTextDocument-ShowFileText'
+              - 'SysML2Workbench-AppShellSubsystem-SourceTextDocument-HighlightSysmlSyntax'
             tests:
               - 'AddFolderSourceAsync_SecondDistinctFolder_IsAdditiveAndWatchesBothSources'
               - 'RebuildTree_FolderSource_ProducesSourceNodeWithFileChildren'
@@ -73,6 +91,7 @@ sections:
               - 'SysML2Workbench-AppShellSubsystem-QueryDialog-HandleFailuresGracefully'
               - 'SysML2Workbench-AppShellSubsystem-QueryDialog-CopyResultToClipboard'
               - 'SysML2Workbench-AppShellSubsystem-QueryDialog-EndToEndFromMenu'
+              - 'SysML2Workbench-AppShellSubsystem-ClipboardService-CopyTextToClipboard'
             tests:
               - 'QueryDialog_SelectDescribeAndCopyAsMarkdown_PlacesRenderedMarkdownOnClipboard'
 
@@ -92,8 +111,9 @@ sections:
             justification: |
               The workspace tree is the first thing a user needs at startup - sources must be added before any view can be
               rendered - so it is the sidebar panel shown by default, matching the order the View menu already lists the
-              panels in. This behavior is realized by the subsystem's UI composition layer rather than by a documented
-              unit, so it is verified at subsystem level.
+              panels in.
+            children:
+              - 'SysML2Workbench-AppShellSubsystem-MainWindow-ComposeDockLayout'
             tests:
               - 'Startup_ShowsWorkspacePanelAsDefaultSidebarTab'
 
@@ -105,5 +125,6 @@ sections:
               is open at all.
             children:
               - 'SysML2Workbench-AppShellSubsystem-MainWindowShell-SummarizeActiveTab'
+              - 'SysML2Workbench-AppShellSubsystem-MainWindow-ShowActiveDocumentStatus'
             tests:
               - 'ActiveTabChanges_ProduceStatusSummary'

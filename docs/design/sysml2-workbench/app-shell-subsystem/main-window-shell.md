@@ -176,8 +176,7 @@ path.
   file's absolute path. Either way the tab becomes `ActiveTabId` and
   `TabsChanged` is raised. Backs `WorkspacePanelToolView`'s double-click
   handler; the view built for a source-text tab
-  (`SourceTextDocumentView`/`SourceTextDocumentViewModel`, see "Supporting
-  Types" below) reads the file's contents directly rather than through
+  (see *SourceTextDocument*) reads the file's contents directly rather than through
   `MainWindowShell`, which never loads file text itself.
 
 **GetTabFilePath**: Resolves the file path of an open source-text tab.
@@ -247,20 +246,6 @@ status area.
   already-resident shell state keeps this class free of any UI dependency -
   the Avalonia layer only renders the result.
 
-#### Supporting Types
-
-**SourceTextDocumentViewModel**/**SourceTextDocumentView**: the Dock
-`Document`/view pair backing a source-text tab, following the same
-convention already used for `DiagramDocumentViewModel`/`DiagramDocumentView`
-(neither pair is a separately documented unit). `SourceTextDocumentViewModel`
-resolves its file path via `GetTabFilePath`, sets its `Title` to
-`Path.GetFileName(FilePath)`, and eagerly loads `Text` via `File.ReadAllText`
-once at construction, substituting a friendly in-editor error message for a
-deleted or locked file instead of throwing (no caching, no file-watch, no
-write-back). `SourceTextDocumentView` hosts a read-only AvaloniaEdit
-`TextEditor` with SysML v2 syntax highlighting (see
-`docs/design/ots/avaloniaedit.md`).
-
 #### Error Handling
 
 MainWindowShell handles user-cancelled operations, empty workspace selections,
@@ -308,11 +293,20 @@ the time subscribers observe the notification.
 - **IUiDispatcher** — marshals `TabsChanged` and `SourcesChanged`
   notifications onto the thread required by UI-facing subscribers; defaults
   to an immediate, synchronous dispatcher when none is supplied.
-- **Avalonia** — provides the window, tab, and application-lifetime framework.
-- **AvaloniaEdit** — provides the read-only, syntax-highlighted `TextEditor`
-  control hosted by `SourceTextDocumentView` (see
-  `docs/design/ots/avaloniaedit.md`).
+- **SysML2Tools** — diagnostic severities used to judge custom-view
+  validation results.
+
+MainWindowShell has no dependency on Avalonia, Dock, or AvaloniaEdit; the
+Avalonia views and Dock view models of this subsystem present its state.
 
 #### Callers
 
-N/A - entry point, called by the host environment.
+- **ApplicationHost** — composes the shell at startup and disposes it at
+  shutdown.
+- **MainWindow** — invokes source and tab commands and presents `OpenTabs`.
+- **WorkspacePanel**, **PredefinedViewsPanel**, **DiagnosticsPanel** — read
+  workspace state and subscribe to `SourcesChanged`.
+- **DiagramDocument**, **SourceTextDocument** — resolve their tab's canvas,
+  export, and file path.
+- **ViewBuilderDialog**, **QueryDialog** — preview custom views and read the
+  loaded workspace.

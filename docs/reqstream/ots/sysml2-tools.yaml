@@ -32,3 +32,10 @@ sections:
               Several units call no SysML2Tools load, render, or query API but work directly on its types: diagnostics (SysmlDiagnostic, DiagnosticSeverity), view nodes and expose recursion kinds (SysmlViewNode, ExposeRecursionKind), filter expressions (FilterExpressionParser), and the view list (DiagramRenderer.GetViewIdentities). Those types and helpers must carry the data the units rely on.
             tests:
               - 'ModelAccess_WorkspaceWithViewAndError_ProvidesViewsDiagnosticsAndFilters'
+
+          - id: 'SysML2Tools-ProvideLexerKeywords'
+            title: 'The SysML2Workbench shall use the SysML2Tools SysML v2 lexer as the source of the SysML v2 keyword list it highlights.'
+            justification: |
+              The source-text viewer highlights SysML v2 keywords, and a hand-copied keyword list would drift from the grammar as the language evolves. Taking the list from the literal names of the lexer generated from the grammar keeps the highlighted keywords the same as the keywords the parser accepts.
+            tests:
+              - 'LexerKeywords_LiteralNames_IncludeSysmlKeywords'

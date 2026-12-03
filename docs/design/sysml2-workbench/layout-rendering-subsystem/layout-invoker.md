@@ -28,7 +28,7 @@ will be displayed by SvgCanvasHost.
 > workspace so the ephemeral preview node never mutates the live loaded
 > workspace.
 >
-> As of SysML2Tools 0.1.0-beta.8, the constructed `SysmlViewNode` also
+> With the SysML2Tools version pinned in the project file, the constructed `SysmlViewNode` also
 > populates `ResolvedExposeMembers` (one `(ExposeMember, ResolvedQualifiedName)`
 > pair per selected target) alongside `ExposeMembers`: `ExposeScopeResolver`
 > treats a view node with no `ResolvedExposeMembers` as unscoped and renders
@@ -47,6 +47,16 @@ supplied to `DiagramRenderer.RenderWorkspace`.
 
 **DefaultRenderOptions**: `RenderOptions` — caller-supplied policies (theme,
 scale) applied when the caller does not supply its own.
+
+**ViewKind**: `enum` (`ViewKind.cs`) — the six supported view kinds (General,
+Interconnection, StateTransition, ActionFlow, Sequence, Grid). Its extension
+methods map a kind to its SysML render target name (`asGeneralDiagram` and so
+on, used by this unit and by SysmlSnippetGenerator), map a render target name
+back to a kind (`null` for an unknown name, used by ViewCatalogPresenter),
+and map a kind to its synthesis token; an undefined kind throws
+`ArgumentOutOfRangeException`. It is documented here because this unit owns the
+file, although ViewDefinitionModel, ViewCatalogPresenter, SysmlSnippetGenerator,
+and the app-shell dialogs use the type too.
 
 #### Key Methods
 

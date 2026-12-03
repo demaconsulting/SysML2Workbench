@@ -28,6 +28,7 @@ sections:
                   a filter-only control (such as the Query dialog''s "List" Query Type) practical without
                   scrolling through the entire workspace.
                 children:
+                  - 'Avalonia-HostDesktopShell'
                   - 'CommunityToolkitMvvm-NotifySelectionChanges'
                 tests:
                   - 'ElementFilterViewModel_DisplayedItems_DefaultPartChip_ShowsOnlyPartUsages'

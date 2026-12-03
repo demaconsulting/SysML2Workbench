@@ -1,0 +1,31 @@
+---
+sections:
+  - title: 'SysML2Workbench Requirements'
+    sections:
+      - title: 'AppShellSubsystem Requirements'
+        sections:
+          - title: 'PredefinedViewsPanel Requirements'
+            requirements:
+              - id: 'SysML2Workbench-AppShellSubsystem-PredefinedViewsPanel-ListAvailableViews'
+                title: 'The PredefinedViewsPanel shall list the predefined views of the workspace, shall refresh the list whenever the workspace sources change, and shall report when the workspace has no sources.'
+                justification: |
+                  Users browse the views their model already defines, and need to be told to open a source first
+                  when there is nothing to list.
+                children:
+                  - 'Avalonia-HostDesktopShell'
+                  - 'CommunityToolkitMvvm-GenerateObservablePanelProperties'
+                  - 'Dock-ComposeResizableDockLayout'
+                tests:
+                  - 'Construction_EmptyWorkspace_ReportsEmptyWorkspace'
+                  - 'SourcesChanged_WorkspaceWithViews_ListsAvailableViews'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-PredefinedViewsPanel-RenderSelectedView'
+                title: 'The PredefinedViewsPanel shall render the view the user selects, and shall report a view that cannot be rendered as a status message instead of failing.'
+                justification: |
+                  Selecting a view is how the user asks to see it, and one view that fails to render must not
+                  crash the application or hide the reason.
+                children:
+                  - 'CommunityToolkitMvvm-NotifySelectionChanges'
+                tests:
+                  - 'SelectedView_Set_RendersViewInActiveTab'
+                  - 'SelectedView_RenderFails_ReportsStatusMessage'

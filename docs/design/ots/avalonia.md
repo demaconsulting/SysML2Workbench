@@ -29,11 +29,11 @@ platform-specific UI stacks.
   SysML" action (the app's first `ContextMenu` usage; see
   `docs/design/ots/dock.md`'s "Diagram Tab 'Copy as SysML' Context Menu"
   section).
-- **`TopLevel.Clipboard`** — writes the generated SysML snippet to the OS
-  clipboard, resolved from the diagram view's own control via
-  `TopLevel.GetTopLevel(control)`; the only clipboard-copy caller in the
-  app (see `docs/design/ots/dock.md`'s "Diagram Tab 'Copy as SysML' Context
-  Menu" section for the `IClipboardService` seam this uses).
+- **`TopLevel.Clipboard`** — writes copied text (a diagram's SysML snippet,
+  a query result) to the OS clipboard. Only the ClipboardService unit calls
+  it, resolving the clipboard from an anchor control via
+  `TopLevel.GetTopLevel(control)`; a control in no window resolves to no top
+  level, which ClipboardService logs instead of writing.
 
 ### Integration Pattern
 

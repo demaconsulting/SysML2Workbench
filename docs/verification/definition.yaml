@@ -32,6 +32,13 @@ input-files:
   - docs/verification/sysml2-workbench/app-shell-subsystem/about-dialog.md
   - docs/verification/sysml2-workbench/app-shell-subsystem/view-builder-dialog.md
   - docs/verification/sysml2-workbench/app-shell-subsystem/query-dialog.md
+  - docs/verification/sysml2-workbench/app-shell-subsystem/main-window.md
+  - docs/verification/sysml2-workbench/app-shell-subsystem/predefined-views-panel.md
+  - docs/verification/sysml2-workbench/app-shell-subsystem/diagnostics-panel.md
+  - docs/verification/sysml2-workbench/app-shell-subsystem/diagram-document.md
+  - docs/verification/sysml2-workbench/app-shell-subsystem/source-text-document.md
+  - docs/verification/sysml2-workbench/app-shell-subsystem/clipboard-service.md
+  - docs/verification/sysml2-workbench/app-shell-subsystem/application-host.md
   - docs/verification/ots.md
   - docs/verification/ots/avalonia.md
   - docs/verification/ots/avaloniaedit.md

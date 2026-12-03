@@ -154,7 +154,6 @@ exception path as picker-driven adds.
 
 #### Callers
 
-- **WorkbenchDockFactory** — constructs the Dock layout tab hosting this
-  panel.
-- **MainWindowView** — constructs the view model instance shared with the
-  Dock factory and wires `RequestAddFile`/`RequestAddFolder` to real pickers.
+- **MainWindow** — `MainWindowView` constructs the view model instance, and
+  its `WorkbenchDockFactory` places it in the Dock layout; the panel's own
+  view fulfills `RequestAddFile`/`RequestAddFolder` with real pickers.

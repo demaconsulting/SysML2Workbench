@@ -10,6 +10,7 @@ using DemaConsulting.SysML2Workbench.ViewBuilderSubsystem;
 using DemaConsulting.SysML2Workbench.ViewCatalogSubsystem;
 using DemaConsulting.SysML2Workbench.WorkspaceSubsystem;
 using Dock.Avalonia.Controls;
+using Dock.Model.Controls;
 using Dock.Model.Core;
 
 namespace DemaConsulting.SysML2Workbench.UiTests.AppShellSubsystem;
@@ -21,7 +22,7 @@ namespace DemaConsulting.SysML2Workbench.UiTests.AppShellSubsystem;
 ///     its own requirements, these tests exercise this repository's own menu-command wiring and window
 ///     composition logic in-process, with no real window/Appium session involved.
 /// </summary>
-public sealed class MainWindowShellUiTests : IDisposable
+public sealed class MainWindowUiTests : IDisposable
 {
     private readonly string _tempLogRoot = Directory.CreateTempSubdirectory("sysml2workbench-ui-tests-logs-").FullName;
 
@@ -224,6 +225,193 @@ public sealed class MainWindowShellUiTests : IDisposable
         {
             Directory.Delete(tempRoot, recursive: true);
         }
+    }
+
+    /// <summary>
+    ///     Validates that the main window composes the workspace, predefined-views, and diagnostics panels and the
+    ///     document area into its Dock layout, with the workspace panel leading the left sidebar and shown by
+    ///     default, and with a document area that cannot collapse away.
+    /// </summary>
+    [AvaloniaFact]
+    public void MainWindowView_Startup_ComposesPanelsAndDocumentAreaInDockLayout()
+    {
+        // Arrange
+        using var shell = CreateShell();
+
+        // Act
+        var window = new MainWindowView(shell);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert: every panel and the document area are part of the hosted layout
+        var layout = window.WorkbenchDockControl.Layout;
+        Assert.NotNull(layout);
+        var factory = Assert.IsType<WorkbenchDockFactory>(layout.Factory);
+        var dockables = CollectDockables(layout);
+        var workspacePanel = Assert.Single(dockables.OfType<WorkspacePanelToolViewModel>());
+        var predefinedViews = Assert.Single(dockables.OfType<PredefinedViewsToolViewModel>());
+        Assert.Single(dockables.OfType<DiagnosticsToolViewModel>());
+        Assert.Contains(factory.DiagramDock, dockables);
+        Assert.False(factory.DiagramDock.IsCollapsable);
+
+        // Assert: the workspace panel leads the sidebar and is the tab shown by default
+        var sidebar = Assert.IsAssignableFrom<IToolDock>(workspacePanel.Owner);
+        Assert.Same(workspacePanel, sidebar.VisibleDockables![0]);
+        Assert.Same(predefinedViews, sidebar.VisibleDockables[1]);
+        Assert.Same(workspacePanel, sidebar.ActiveDockable);
+
+        window.Close();
+    }
+
+    /// <summary>
+    ///     Validates that picking an open panel from the View menu closes it, and picking it again restores the
+    ///     same panel instance to its original place in the layout.
+    /// </summary>
+    [AvaloniaFact]
+    public void MainWindowView_ViewMenuPanelItem_Click_ClosesAndRestoresSamePanel()
+    {
+        // Arrange
+        using var shell = CreateShell();
+        var window = new MainWindowView(shell);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var layout = window.WorkbenchDockControl.Layout!;
+        var diagnostics = Assert.Single(CollectDockables(layout).OfType<DiagnosticsToolViewModel>());
+        var originalOwner = diagnostics.Owner;
+        var diagnosticsMenuItem = window.FindControl<MenuItem>("DiagnosticsMenuItem");
+        Assert.NotNull(diagnosticsMenuItem);
+
+        // Act: close the panel from the View menu
+        diagnosticsMenuItem.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        var isOpenAfterClose = diagnostics.IsOpen;
+        var isInLayoutAfterClose = CollectDockables(layout).Contains(diagnostics);
+
+        // Act: restore it from the View menu
+        diagnosticsMenuItem.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+
+        // Assert
+        Assert.False(isOpenAfterClose);
+        Assert.False(isInLayoutAfterClose);
+        Assert.True(diagnostics.IsOpen);
+        Assert.Contains(diagnostics, CollectDockables(layout));
+        Assert.Same(originalOwner, diagnostics.Owner);
+
+        window.Close();
+    }
+
+    /// <summary>
+    ///     Validates that the main window adds a diagram document when the shell opens a tab and removes it when
+    ///     the shell closes that tab, leaving the empty document area in the layout.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task MainWindowView_ShellTabsChanged_AddsAndRemovesDocuments()
+    {
+        // Arrange
+        var tempRoot = Directory.CreateTempSubdirectory("sysml2workbench-ui-tests-").FullName;
+        try
+        {
+            var filePath = await WriteSampleViewFileAsync(tempRoot);
+            using var shell = CreateShell();
+            await shell.AddFileSourceAsync(filePath);
+            var window = new MainWindowView(shell);
+            var layout = window.WorkbenchDockControl.Layout!;
+            var factory = (WorkbenchDockFactory)layout.Factory!;
+
+            // Act: the shell opens a diagram tab
+            shell.SelectPredefinedView(shell.ViewCatalog.AvailableViews[0].QualifiedName);
+            var document = Assert.Single(factory.DiagramDock.VisibleDockables!.OfType<DiagramDocumentViewModel>());
+            var openedTabId = document.TabId;
+
+            // Act: the shell closes it again
+            shell.CloseDiagramTab(openedTabId);
+
+            // Assert
+            Assert.Equal("Sample::EngineView", openedTabId);
+            Assert.Empty(factory.DiagramDock.VisibleDockables ?? []);
+            Assert.Contains(factory.DiagramDock, CollectDockables(layout));
+        }
+        finally
+        {
+            Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
+    /// <summary>
+    ///     Validates that closing a diagram document in the Dock layout, as the tab's close button does, closes the
+    ///     matching shell tab.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task MainWindowView_DocumentClosed_ClosesShellTab()
+    {
+        // Arrange
+        var tempRoot = Directory.CreateTempSubdirectory("sysml2workbench-ui-tests-").FullName;
+        try
+        {
+            var filePath = await WriteSampleViewFileAsync(tempRoot);
+            using var shell = CreateShell();
+            await shell.AddFileSourceAsync(filePath);
+            var window = new MainWindowView(shell);
+            var factory = (WorkbenchDockFactory)window.WorkbenchDockControl.Layout!.Factory!;
+            shell.SelectPredefinedView(shell.ViewCatalog.AvailableViews[0].QualifiedName);
+            var document = Assert.Single(factory.DiagramDock.VisibleDockables!.OfType<DiagramDocumentViewModel>());
+
+            // Act
+            factory.CloseDockable(document);
+
+            // Assert
+            Assert.Empty(shell.OpenTabs);
+            Assert.Null(shell.ActiveTabId);
+        }
+        finally
+        {
+            Directory.Delete(tempRoot, recursive: true);
+        }
+    }
+
+    /// <summary>
+    ///     Writes a one-file workspace defining the <c>Sample::EngineView</c> predefined view.
+    /// </summary>
+    /// <param name="folder">Folder to write the file into.</param>
+    /// <returns>The path of the written file.</returns>
+    private static async Task<string> WriteSampleViewFileAsync(string folder)
+    {
+        var filePath = PathHelpers.SafePathCombine(folder, "Sample.sysml");
+        await File.WriteAllTextAsync(
+            filePath,
+            "package Sample {\n"
+            + "    part def Engine;\n"
+            + "    view EngineView {\n"
+            + "        expose Engine;\n"
+            + "        render asGeneralDiagram;\n"
+            + "    }\n"
+            + "}\n");
+        return filePath;
+    }
+
+    /// <summary>
+    ///     Collects every dockable reachable through the visible dockables of a layout, including the docks
+    ///     themselves.
+    /// </summary>
+    /// <param name="dock">The dock to start from.</param>
+    /// <returns>The dock and all dockables visible beneath it.</returns>
+    private static List<IDockable> CollectDockables(IDock dock)
+    {
+        var result = new List<IDockable> { dock };
+        foreach (var dockable in dock.VisibleDockables ?? [])
+        {
+            if (dockable is IDock child)
+            {
+                result.AddRange(CollectDockables(child));
+            }
+            else
+            {
+                result.Add(dockable);
+            }
+        }
+
+        return result;
     }
 
     /// <summary>

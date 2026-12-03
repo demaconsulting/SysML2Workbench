@@ -6,11 +6,19 @@
 
 AppShellSubsystem is the composition root for the desktop application. It owns
 the main window, navigation flow, and tabbed viewing experience that tie the
-other subsystems into one coherent user workflow. Its documented units are
-MainWindowShell, WorkspacePanel, AboutDialog, ViewBuilderDialog, and
-QueryDialog. The thin
-desktop platform head remains outside the documented unit set because it is
-only a bootstrap and lifetime host.
+other subsystems into one coherent user workflow. Its units are:
+
+- **MainWindowShell** — the Avalonia-free session state and commands.
+- **MainWindow** — the Avalonia main window and its Dock layout.
+- **WorkspacePanel**, **PredefinedViewsPanel**, **DiagnosticsPanel** — the
+  three Dock tool panels.
+- **DiagramDocument**, **SourceTextDocument** — the two kinds of document tab.
+- **AboutDialog**, **ViewBuilderDialog**, **QueryDialog** — the modal dialogs.
+- **ClipboardService** — the clipboard seam shared by diagram tabs and the
+  Query dialog.
+- **ApplicationHost** — the desktop entry point, installer, Avalonia
+  application, view lookup, and UI-thread dispatcher that host all of the
+  above.
 
 ### Interfaces
 
@@ -51,11 +59,11 @@ environment.
    LayoutRenderingSubsystem.
 4. It binds DiagnosticsPanelSubsystem and LoggingSubsystem outputs into the
    user workflow without pushing UI-specific code into those subsystems.
-5. The desktop platform head initializes the shell and application lifetime but
-   remains a bootstrap concern rather than a separately documented unit.
+5. ApplicationHost starts the application lifetime, composes MainWindowShell
+   with its services, and opens MainWindow; it holds no workflow logic.
 6. The Avalonia UI layer presents MainWindowShell's panels (workspace,
    predefined views, diagnostics, and diagram) as a resizable, floatable Dock
-   layout, composed by a Dock factory from thin panel views and view models
+   layout, composed by MainWindow's Dock factory from the thin panel units
    that hold no logic beyond forwarding to MainWindowShell and binding its
    state. The three Tool panels (workspace, predefined views, diagnostics)
    are closable and restorable via a View menu, which reuses the same

@@ -1,0 +1,41 @@
+---
+sections:
+  - title: 'SysML2Workbench Requirements'
+    sections:
+      - title: 'AppShellSubsystem Requirements'
+        sections:
+          - title: 'DiagramDocument Requirements'
+            requirements:
+              - id: 'SysML2Workbench-AppShellSubsystem-DiagramDocument-DisplayDiagram'
+                title: 'The DiagramDocument shall display the rendered diagram of its tab, and shall display the new diagram when the tab is rendered again.'
+                justification: |
+                  Each diagram tab is where the user sees a rendered view, and it must not keep showing a stale
+                  diagram after the view is re-rendered.
+                children:
+                  - 'Dock-ComposeResizableDockLayout'
+                  - 'SvgSkia-DisplaySvgDiagrams'
+                tests:
+                  - 'DiagramDocumentView_RenderedTab_ShowsDiagramImage'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-DiagramDocument-PanAndZoomDiagram'
+                title: 'The DiagramDocument shall zoom its diagram when the user turns the mouse wheel over it, and shall pan its diagram when the user drags it with the left mouse button.'
+                justification: |
+                  Diagrams of real models are larger than the tab, so the user needs to zoom and move around them.
+                children:
+                  - 'Avalonia-HostInteractiveDiagramSurface'
+                tests:
+                  - 'DiagramDocumentView_MouseWheel_ZoomsDiagram'
+                  - 'DiagramDocumentView_LeftDrag_PansDiagram'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-DiagramDocument-CopyAsSysml'
+                title: 'The DiagramDocument shall copy the SysML view text of its diagram to the clipboard when the user picks Copy as SysML from its context menu, and shall offer that command only when the view text of the tab can be derived.'
+                justification: |
+                  Users promote a diagram they like into their model files by pasting its view text, and a tab
+                  whose view text cannot be derived must not offer a command that would do nothing.
+                children:
+                  - 'Avalonia-CopyDiagramAsSysmlViaContextMenu'
+                  - 'MaterialIcons-ProvideIconGlyphs'
+                tests:
+                  - 'CopyAsSysmlAsync_ExportableTab_CopiesSnippetToClipboard'
+                  - 'CopyAsSysmlAsync_NonExportableTab_LeavesClipboardUntouched'
+                  - 'CopyAsSysmlAsync_NoClipboardServiceAssigned_DoesNotThrow'

@@ -1,6 +1,8 @@
+using System.Reflection;
 using DemaConsulting.SysML2Tools.Filtering;
 using DemaConsulting.SysML2Tools.Io;
 using DemaConsulting.SysML2Tools.Parser;
+using DemaConsulting.SysML2Tools.Parser.Antlr;
 using DemaConsulting.SysML2Tools.Query;
 using DemaConsulting.SysML2Tools.Rendering;
 using DemaConsulting.SysML2Tools.Semantic;
@@ -274,5 +276,28 @@ public sealed class SysML2ToolsTests : IDisposable
         Assert.NotNull(validFilter.Expression);
         Assert.Null(invalidFilter.Expression);
         Assert.NotEmpty(invalidFilter.Diagnostics);
+    }
+
+    /// <summary>
+    ///     Validates that the SysML v2 lexer exposes its keyword literal names through its static
+    ///     <c>_LiteralNames</c> table, read by reflection exactly as the workbench's <c>SourceTextDocumentView</c>
+    ///     reads it to build its highlighting keyword list, and that the table holds both common keywords and a
+    ///     keyword (<c>occurrence</c>) that the view's small built-in fallback list lacks.
+    /// </summary>
+    [Fact]
+    public void LexerKeywords_LiteralNames_IncludeSysmlKeywords()
+    {
+        // Arrange
+        var field = typeof(SysMLv2Lexer).GetField("_LiteralNames", BindingFlags.NonPublic | BindingFlags.Static);
+
+        // Act
+        var literalNames = field?.GetValue(null) as string[];
+
+        // Assert: the table exists and lists the keywords as quoted literals
+        Assert.NotNull(literalNames);
+        Assert.Contains("'part'", literalNames);
+        Assert.Contains("'view'", literalNames);
+        Assert.Contains("'expose'", literalNames);
+        Assert.Contains("'occurrence'", literalNames);
     }
 }
