@@ -11,8 +11,8 @@ using DemaConsulting.SysML2Workbench;
 // Dispatcher.UIThread.RunJobs() then pumps the *other* test's queued UI work, and a test can observe control
 // and Dock state settling at a point the other test never intended. That is a shared-state hazard of the
 // headless platform, not of the code under test - it made
-// MainWindowShellUiTests.MainWindowView_SourceTextDocumentTabSelected_StatusBarShowsFileSummary fail only when
-// MainWindowShellUiTests and WorkspacePanelUiTests ran together (each class passed in isolation). Serializing
+// MainWindowUiTests.MainWindowView_SourceTextDocumentTabSelected_StatusBarShowsFileSummary fail only when
+// MainWindowUiTests and WorkspacePanelUiTests ran together (each class passed in isolation). Serializing
 // the assembly is the supported remedy and costs nothing measurable: the whole suite runs in ~2 seconds.
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
 

@@ -21,7 +21,7 @@ namespace DemaConsulting.SysML2Workbench.UiTests.AppShellSubsystem;
 ///     its own requirements, these tests exercise this repository's own menu-command wiring and window
 ///     composition logic in-process, with no real window/Appium session involved.
 /// </summary>
-public sealed class MainWindowShellUiTests : IDisposable
+public sealed class MainWindowUiTests : IDisposable
 {
     private readonly string _tempLogRoot = Directory.CreateTempSubdirectory("sysml2workbench-ui-tests-logs-").FullName;
 

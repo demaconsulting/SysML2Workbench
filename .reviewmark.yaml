@@ -297,7 +297,7 @@ reviews:
       - src/**/AppShellSubsystem/SourceTextDocumentView.axaml.cs
       - test/**/AppShellSubsystem/MainWindowShellTests.cs
       - test/**/AppShellSubsystem/SourceTextDocumentViewModelTests.cs
-      - test/**/AppShellSubsystem/MainWindowShellUiTests.cs
+      - test/**/AppShellSubsystem/MainWindowUiTests.cs
       - test/DemaConsulting.SysML2Workbench.UiTests/GlobalUsings.cs
       - test/DemaConsulting.SysML2Workbench.UiTests/TestAppBuilder.cs
   - id: SysML2Workbench-AppShellSubsystem-WorkspacePanel
