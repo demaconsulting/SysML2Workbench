@@ -1,0 +1,61 @@
+---
+sections:
+  - title: 'SysML2Workbench Requirements'
+    sections:
+      - title: 'AppShellSubsystem Requirements'
+        sections:
+          - title: 'MainWindow Requirements'
+            requirements:
+              - id: 'SysML2Workbench-AppShellSubsystem-MainWindow-ComposeDockLayout'
+                title: 'The MainWindow shall arrange the workspace, predefined-views, and diagnostics panels and the document area in a resizable dock layout, with the workspace panel leading the left sidebar and shown by default, and shall keep the document area in the layout when no document is open.'
+                justification: |
+                  Users need every shell region visible together in a layout they can rearrange, the workspace
+                  tree first because sources must be added before any view can be rendered, and a document area
+                  that does not disappear once the last tab closes.
+                children:
+                  - 'Dock-ComposeResizableDockLayout'
+                  - 'Dock-HostLayoutInDockControl'
+                  - 'Dock-PersistEmptyDocumentArea'
+                tests:
+                  - 'MainWindowView_Startup_ComposesPanelsAndDocumentAreaInDockLayout'
+                  - 'MainWindowView_ShellTabsChanged_AddsAndRemovesDocuments'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-MainWindow-TogglePanelsFromViewMenu'
+                title: 'The MainWindow shall close an open panel when the user picks it from the View menu, and shall restore a closed panel to its original place with its state intact when the user picks it again.'
+                justification: |
+                  A user who closes a panel through its own close button must be able to bring it back for the
+                  rest of the session without losing what the panel held.
+                children:
+                  - 'Dock-RestoreClosedTool'
+                  - 'MaterialIcons-ProvideIconGlyphs'
+                tests:
+                  - 'MainWindowView_ViewMenuPanelItem_Click_ClosesAndRestoresSamePanel'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-MainWindow-PresentShellTabsAsDocuments'
+                title: 'The MainWindow shall show one closable document tab for each tab the shell has open, and shall tell the shell which document tab the user focuses or closes.'
+                justification: |
+                  The shell owns the open diagrams and source-text views, so the window must mirror them as
+                  document tabs and report the user's tab gestures back, keeping both in step.
+                tests:
+                  - 'MainWindowView_ShellTabsChanged_AddsAndRemovesDocuments'
+                  - 'MainWindowView_DocumentClosed_ClosesShellTab'
+                  - 'MainWindowView_SourceTextDocumentTabSelected_StatusBarShowsFileSummary'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-MainWindow-ShowActiveDocumentStatus'
+                title: 'The MainWindow shall show the shell''s summary of the active document in a status bar along its bottom edge, updated when the open tabs or the focused document change.'
+                justification: |
+                  Users need to see at a glance which file or view the front tab presents, and a neutral idle
+                  indication when no document is open.
+                tests:
+                  - 'MainWindowView_Startup_StatusBarShowsIdleSummary'
+                  - 'MainWindowView_SourceTextDocumentTabSelected_StatusBarShowsFileSummary'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-MainWindow-RouteFileMenuCommands'
+                title: 'The MainWindow shall close every workspace source when the user picks Close All from the File menu, and shall close the application window when the user picks Exit.'
+                justification: |
+                  The File menu is where users expect to reset the workspace and to leave the application.
+                children:
+                  - 'Avalonia-HostDesktopShell'
+                tests:
+                  - 'MainWindowView_CloseAllMenuItem_Click_ClosesAllSources'
+                  - 'MainWindowView_ExitMenuItem_Click_ClosesWindow'

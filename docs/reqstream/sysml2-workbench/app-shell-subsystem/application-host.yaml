@@ -1,0 +1,38 @@
+---
+sections:
+  - title: 'SysML2Workbench Requirements'
+    sections:
+      - title: 'AppShellSubsystem Requirements'
+        sections:
+          - title: 'ApplicationHost Requirements'
+            requirements:
+              - id: 'SysML2Workbench-AppShellSubsystem-ApplicationHost-ApplyControlStyles'
+                title: 'The ApplicationHost shall apply the application theme and the control styles that the hosted buttons, dock layout, icons, text editor, and data grid need to be drawn.'
+                justification: |
+                  A control without a style is not drawn at all, so every third-party control the shell hosts
+                  depends on the application applying its theme.
+                children:
+                  - 'Avalonia-HostDesktopShell'
+                  - 'AvaloniaEdit-RenderReadOnlySyntaxHighlightedText'
+                  - 'Dock-HostLayoutInDockControl'
+                  - 'MaterialIcons-ProvideIconGlyphs'
+                tests:
+                  - 'App_HostedControls_GetThemedTemplates'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-ApplicationHost-ResolveViewsForViewModels'
+                title: 'The ApplicationHost shall present each panel and document view model with its matching view, and shall present a visible placeholder for an object that has no matching view.'
+                justification: |
+                  The dock layout holds view models, so the application must turn each into the view the user
+                  sees, and a missing view must be visible rather than an empty region.
+                tests:
+                  - 'ViewLocator_ViewModelWithMatchingView_BuildsThatView'
+                  - 'ViewLocator_ObjectWithoutView_ShowsNotFoundPlaceholder'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-ApplicationHost-MarshalNotificationsToUiThread'
+                title: 'The ApplicationHost shall run shell and file-watcher notifications on the user-interface thread, whichever thread raises them.'
+                justification: |
+                  Workspace loads and file-change events finish on background threads, while the controls they
+                  update may only be changed on the user-interface thread.
+                tests:
+                  - 'AvaloniaUiDispatcher_PostFromBackgroundThread_RunsActionOnUiThread'
+                  - 'AvaloniaUiDispatcher_NullAction_ThrowsArgumentNullException'

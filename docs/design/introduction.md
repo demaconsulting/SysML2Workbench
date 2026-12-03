@@ -5,7 +5,7 @@ for SysML v2 textual models. It is built as a thin shell over the
 `DemaConsulting.SysML2Tools` OTS libraries (parser, semantic model, layout
 engine) and the `DemaConsulting.Rendering` OTS library, all consumed as
 published NuGet packages. Local design coverage is organized as one system,
-eight subsystems (no nesting), and eighteen units. There are no Shared Packages
+eight subsystems (no nesting), and twenty-five units. There are no Shared Packages
 in this repository; OTS items are documented under the parallel `ots/`
 folders.
 
@@ -64,10 +64,9 @@ SysML2Tools, Rendering, and Avalonia OTS libraries.
 
 ![SysML2Workbench architecture: .sysml files or folders are opened in the desktop app, whose AppShell hosts the Workspace, ViewCatalog, ViewBuilder, LayoutRendering, DiagnosticsPanel, ElementPicker, and Logging subsystems to produce pan and zoom diagrams, exported view text, a diagnostics list, and a log file, built on SysML2Tools, Rendering, and Avalonia](architecture.svg)
 
-The system decomposes as follows. `Desktop` is the platform-head entry point
-project under `AppShellSubsystem` — it hosts `MainWindowShell` for the
-desktop target but is not itself a separately documented unit, since it is a
-thin bootstrap/entry-point project with no independent design of its own.
+The system decomposes as follows. Every file under `src/` belongs to exactly one
+unit; the `Desktop` platform-head entry point project and the Windows
+installer belong to the ApplicationHost unit of `AppShellSubsystem`.
 
 - **SysML2Workbench** (System)
   - **WorkspaceSubsystem** — folder-based workspace, live file watching, glob/import resolution
@@ -94,12 +93,19 @@ thin bootstrap/entry-point project with no independent design of its own.
       selection-bearing callers
     - **ElementPicker** (Unit) — chip/search/list view model + view for a caller-built candidate list
   - **AppShellSubsystem** — window, navigation, tabbed views
-    - **MainWindowShell** (Unit)
+    - **MainWindowShell** (Unit) — Avalonia-free session state and commands
+    - **MainWindow** (Unit) — main window, menus, status bar, and Dock layout
     - **WorkspacePanel** (Unit) — workspace tree panel view model
+    - **PredefinedViewsPanel** (Unit) — predefined views panel
+    - **DiagnosticsPanel** (Unit) — diagnostics panel
+    - **DiagramDocument** (Unit) — diagram tab with pan, zoom, and Copy as SysML
+    - **SourceTextDocument** (Unit) — read-only, highlighted source-text tab
+    - **ClipboardService** (Unit) — clipboard seam for view models
     - **AboutDialog** (Unit) — modal about dialog
     - **ViewBuilderDialog** (Unit) — modal custom-view builder dialog
     - **QueryDialog** (Unit) — modal query dialog (Browse + Element Query tabs)
-    - Desktop (platform head / entry point project; not a separately documented unit)
+    - **ApplicationHost** (Unit) — desktop entry point, installer, Avalonia application, view lookup, and UI-thread
+      dispatcher
 
 ## Test Strategy
 

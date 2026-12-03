@@ -33,6 +33,13 @@ includes:
   - docs/reqstream/sysml2-workbench/app-shell-subsystem/about-dialog.yaml
   - docs/reqstream/sysml2-workbench/app-shell-subsystem/view-builder-dialog.yaml
   - docs/reqstream/sysml2-workbench/app-shell-subsystem/query-dialog.yaml
+  - docs/reqstream/sysml2-workbench/app-shell-subsystem/main-window.yaml
+  - docs/reqstream/sysml2-workbench/app-shell-subsystem/diagram-document.yaml
+  - docs/reqstream/sysml2-workbench/app-shell-subsystem/source-text-document.yaml
+  - docs/reqstream/sysml2-workbench/app-shell-subsystem/clipboard-service.yaml
+  - docs/reqstream/sysml2-workbench/app-shell-subsystem/predefined-views-panel.yaml
+  - docs/reqstream/sysml2-workbench/app-shell-subsystem/diagnostics-panel.yaml
+  - docs/reqstream/sysml2-workbench/app-shell-subsystem/application-host.yaml
   - docs/reqstream/ots/avalonia.yaml
   - docs/reqstream/ots/avaloniaedit.yaml
   - docs/reqstream/ots/communitytoolkit-mvvm.yaml

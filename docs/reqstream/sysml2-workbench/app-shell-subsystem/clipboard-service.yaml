@@ -1,0 +1,26 @@
+---
+sections:
+  - title: 'SysML2Workbench Requirements'
+    sections:
+      - title: 'AppShellSubsystem Requirements'
+        sections:
+          - title: 'ClipboardService Requirements'
+            requirements:
+              - id: 'SysML2Workbench-AppShellSubsystem-ClipboardService-CopyTextToClipboard'
+                title: 'The ClipboardService shall place the text it is given on the clipboard of the window that shows its anchor control.'
+                justification: |
+                  Diagram tabs and the Query dialog both copy text for the user to paste elsewhere, and need one
+                  way to reach the clipboard of the window they are shown in.
+                children:
+                  - 'Avalonia-CopyDiagramAsSysmlViaContextMenu'
+                tests:
+                  - 'AvaloniaClipboardService_AnchorInShownWindow_PlacesTextOnClipboard'
+                  - 'AvaloniaClipboardService_NullAnchor_ThrowsArgumentNullException'
+
+              - id: 'SysML2Workbench-AppShellSubsystem-ClipboardService-ReportUnavailableClipboard'
+                title: 'The ClipboardService shall log an error, without throwing, when its anchor control is not shown in a window that has a clipboard.'
+                justification: |
+                  A copy command must never crash the application, and a copy that could not happen must leave a
+                  trace in the log for a bug report.
+                tests:
+                  - 'AvaloniaClipboardService_DetachedAnchor_LogsErrorWithoutThrowing'

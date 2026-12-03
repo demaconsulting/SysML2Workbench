@@ -6,6 +6,7 @@ needs-review:
   - README.md
   - docs/user_guide/**/*.md
   - '**/*.cs'
+  - src/**
   - requirements.yaml
   - docs/reqstream/**/*.yaml
   - docs/design/**/*.md
@@ -210,6 +211,7 @@ reviews:
       - docs/design/sysml2-workbench/layout-rendering-subsystem/layout-invoker.md
       - docs/verification/sysml2-workbench/layout-rendering-subsystem/layout-invoker.md
       - src/**/LayoutRenderingSubsystem/LayoutInvoker.cs
+      - src/**/LayoutRenderingSubsystem/ViewKind.cs
       - test/**/LayoutRenderingSubsystem/LayoutInvokerTests.cs
   - id: SysML2Workbench-LayoutRenderingSubsystem-SvgCanvasHost
     title: Review that SysML2Workbench LayoutRenderingSubsystem SvgCanvasHost Implementation is Correct
@@ -292,12 +294,7 @@ reviews:
       - docs/design/sysml2-workbench/app-shell-subsystem/main-window-shell.md
       - docs/verification/sysml2-workbench/app-shell-subsystem/main-window-shell.md
       - src/**/AppShellSubsystem/MainWindowShell.cs
-      - src/**/AppShellSubsystem/SourceTextDocumentViewModel.cs
-      - src/**/AppShellSubsystem/SourceTextDocumentView.axaml
-      - src/**/AppShellSubsystem/SourceTextDocumentView.axaml.cs
       - test/**/AppShellSubsystem/MainWindowShellTests.cs
-      - test/**/AppShellSubsystem/SourceTextDocumentViewModelTests.cs
-      - test/**/AppShellSubsystem/MainWindowUiTests.cs
       - test/DemaConsulting.SysML2Workbench.UiTests/GlobalUsings.cs
       - test/DemaConsulting.SysML2Workbench.UiTests/TestAppBuilder.cs
   - id: SysML2Workbench-AppShellSubsystem-WorkspacePanel
@@ -362,6 +359,120 @@ reviews:
       - src/**/AppShellSubsystem/QueryDialogView.axaml.cs
       - test/**/AppShellSubsystem/QueryDialogViewModelTests.cs
       - test/**/AppShellSubsystem/QueryDialogUiTests.cs
+  - id: SysML2Workbench-AppShellSubsystem-MainWindow
+    title: Review that SysML2Workbench AppShellSubsystem MainWindow Implementation is Correct
+    context:
+      - docs/design/sysml2-workbench.md
+      - docs/reqstream/sysml2-workbench.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem.md
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem.yaml
+    paths:
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem/main-window.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem/main-window.md
+      - docs/verification/sysml2-workbench/app-shell-subsystem/main-window.md
+      - src/**/AppShellSubsystem/MainWindowView.axaml
+      - src/**/AppShellSubsystem/MainWindowView.axaml.cs
+      - src/**/AppShellSubsystem/WorkbenchDockFactory.cs
+      - test/**/AppShellSubsystem/MainWindowUiTests.cs
+  - id: SysML2Workbench-AppShellSubsystem-PredefinedViewsPanel
+    title: Review that SysML2Workbench AppShellSubsystem PredefinedViewsPanel Implementation is Correct
+    context:
+      - docs/design/sysml2-workbench.md
+      - docs/reqstream/sysml2-workbench.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem.md
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem.yaml
+    paths:
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem/predefined-views-panel.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem/predefined-views-panel.md
+      - docs/verification/sysml2-workbench/app-shell-subsystem/predefined-views-panel.md
+      - src/**/AppShellSubsystem/PredefinedViewsToolViewModel.cs
+      - src/**/AppShellSubsystem/PredefinedViewsToolView.axaml
+      - src/**/AppShellSubsystem/PredefinedViewsToolView.axaml.cs
+      - test/**/AppShellSubsystem/PredefinedViewsToolViewModelTests.cs
+  - id: SysML2Workbench-AppShellSubsystem-DiagnosticsPanel
+    title: Review that SysML2Workbench AppShellSubsystem DiagnosticsPanel Implementation is Correct
+    context:
+      - docs/design/sysml2-workbench.md
+      - docs/reqstream/sysml2-workbench.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem.md
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem.yaml
+    paths:
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem/diagnostics-panel.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem/diagnostics-panel.md
+      - docs/verification/sysml2-workbench/app-shell-subsystem/diagnostics-panel.md
+      - src/**/AppShellSubsystem/DiagnosticsToolViewModel.cs
+      - src/**/AppShellSubsystem/DiagnosticsToolView.axaml
+      - src/**/AppShellSubsystem/DiagnosticsToolView.axaml.cs
+      - test/**/AppShellSubsystem/DiagnosticsToolViewModelTests.cs
+  - id: SysML2Workbench-AppShellSubsystem-DiagramDocument
+    title: Review that SysML2Workbench AppShellSubsystem DiagramDocument Implementation is Correct
+    context:
+      - docs/design/sysml2-workbench.md
+      - docs/reqstream/sysml2-workbench.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem.md
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem.yaml
+    paths:
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem/diagram-document.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem/diagram-document.md
+      - docs/verification/sysml2-workbench/app-shell-subsystem/diagram-document.md
+      - src/**/AppShellSubsystem/DiagramDocumentViewModel.cs
+      - src/**/AppShellSubsystem/DiagramDocumentView.axaml
+      - src/**/AppShellSubsystem/DiagramDocumentView.axaml.cs
+      - test/**/AppShellSubsystem/DiagramDocumentViewModelTests.cs
+      - test/**/AppShellSubsystem/DiagramDocumentUiTests.cs
+  - id: SysML2Workbench-AppShellSubsystem-SourceTextDocument
+    title: Review that SysML2Workbench AppShellSubsystem SourceTextDocument Implementation is Correct
+    context:
+      - docs/design/sysml2-workbench.md
+      - docs/reqstream/sysml2-workbench.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem.md
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem.yaml
+    paths:
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem/source-text-document.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem/source-text-document.md
+      - docs/verification/sysml2-workbench/app-shell-subsystem/source-text-document.md
+      - src/**/AppShellSubsystem/SourceTextDocumentViewModel.cs
+      - src/**/AppShellSubsystem/SourceTextDocumentView.axaml
+      - src/**/AppShellSubsystem/SourceTextDocumentView.axaml.cs
+      - src/DemaConsulting.SysML2Workbench/Assets/SysML.xshd
+      - test/**/AppShellSubsystem/SourceTextDocumentViewModelTests.cs
+      - test/**/AppShellSubsystem/SourceTextDocumentUiTests.cs
+  - id: SysML2Workbench-AppShellSubsystem-ClipboardService
+    title: Review that SysML2Workbench AppShellSubsystem ClipboardService Implementation is Correct
+    context:
+      - docs/design/sysml2-workbench.md
+      - docs/reqstream/sysml2-workbench.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem.md
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem.yaml
+    paths:
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem/clipboard-service.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem/clipboard-service.md
+      - docs/verification/sysml2-workbench/app-shell-subsystem/clipboard-service.md
+      - src/**/AppShellSubsystem/IClipboardService.cs
+      - src/**/AppShellSubsystem/AvaloniaClipboardService.cs
+      - test/**/AppShellSubsystem/ClipboardServiceUiTests.cs
+  - id: SysML2Workbench-AppShellSubsystem-ApplicationHost
+    title: Review that SysML2Workbench AppShellSubsystem ApplicationHost Implementation is Correct
+    context:
+      - docs/design/sysml2-workbench.md
+      - docs/reqstream/sysml2-workbench.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem.md
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem.yaml
+    paths:
+      - docs/reqstream/sysml2-workbench/app-shell-subsystem/application-host.yaml
+      - docs/design/sysml2-workbench/app-shell-subsystem/application-host.md
+      - docs/verification/sysml2-workbench/app-shell-subsystem/application-host.md
+      - src/DemaConsulting.SysML2Workbench/App.axaml
+      - src/DemaConsulting.SysML2Workbench/App.axaml.cs
+      - src/DemaConsulting.SysML2Workbench/PathHelpers.cs
+      - src/DemaConsulting.SysML2Workbench/DemaConsulting.SysML2Workbench.csproj
+      - src/**/AppShellSubsystem/ViewLocator.cs
+      - src/**/AppShellSubsystem/AvaloniaUiDispatcher.cs
+      - src/**/AppShellSubsystem/DesignTimeShellFactory.cs
+      - src/DemaConsulting.SysML2Workbench.Desktop/**
+      - src/DemaConsulting.SysML2Workbench.Installer/**
+      - test/**/AppShellSubsystem/ApplicationHostTests.cs
+      - test/**/AppShellSubsystem/ApplicationHostUiTests.cs
   - id: SysML2Workbench-ElementPickerSubsystem
     title: Review that SysML2Workbench ElementPickerSubsystem Implementation is Correct
     context:
@@ -371,8 +482,7 @@ reviews:
       - docs/reqstream/sysml2-workbench/element-picker-subsystem.yaml
       - docs/design/sysml2-workbench/element-picker-subsystem.md
       - docs/verification/sysml2-workbench/element-picker-subsystem.md
-      - src/**/ElementPickerSubsystem/**
-      - test/**/ElementPickerSubsystem/**
+      - test/**/ElementPickerSubsystemTests.cs
   - id: SysML2Workbench-ElementPickerSubsystem-ElementPicker
     title: Review that SysML2Workbench ElementPickerSubsystem ElementPicker Implementation is Correct
     context:

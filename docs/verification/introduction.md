@@ -22,8 +22,9 @@ Local items:
   planned subsystem integration verification.
 - **WorkspaceSourceSet, WorkspaceModel, FileWatcher, DiagnosticsAggregator, ViewCatalogPresenter,
   ViewDefinitionModel, SysmlSnippetGenerator, LayoutInvoker, SvgCanvasHost, DiagnosticsListView,
-  RollingFileLogger, ElementFilter, ElementPicker, MainWindowShell, WorkspacePanel, AboutDialog,
-  ViewBuilderDialog, and QueryDialog**: planned unit verification.
+  RollingFileLogger, ElementFilter, ElementPicker, MainWindowShell, MainWindow, WorkspacePanel,
+  PredefinedViewsPanel, DiagnosticsPanel, DiagramDocument, SourceTextDocument, ClipboardService,
+  AboutDialog, ViewBuilderDialog, QueryDialog, and ApplicationHost**: planned unit verification.
 
 OTS items:
 
