@@ -14,7 +14,7 @@ package SysML2Workbench_AppShellSubsystem {
     private import SoftwareItemMetadata::*;
 
     part def AppShellSubsystem {
-        doc /* Main window, navigation, tabbed views (Avalonia 12 desktop shell). */
+        doc /* Main window, navigation, tabbed views (Avalonia desktop shell). */
 
         metadata info : SoftwareInfo {
             testFiles = ("test/DemaConsulting.SysML2Workbench.Tests/AppShellSubsystemTests.cs");

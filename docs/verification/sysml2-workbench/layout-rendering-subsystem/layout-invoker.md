@@ -32,7 +32,7 @@ output. No external services are required.
 for display with pan and zoom (i.e. loadable into SvgCanvasHost). Verified by
 `LayoutInvokerTests.RenderCustomView_SupportsPanAndZoom`.
 
-**RenderCustomView_ScopesOutputToSelectedTargetsOnly**: Regression coverage for the SysML2Tools 0.1.0-beta.8
+**RenderCustomView_ScopesOutputToSelectedTargetsOnly**: Regression coverage for the SysML2Tools
 `ResolvedExposeMembers` requirement - selecting only one of two workspace elements produces SVG that does not contain
 the unselected element, proving the ephemeral preview node is correctly scoped rather than rendering the entire
 workspace. Verified by `LayoutInvokerTests.RenderCustomView_ScopesOutputToSelectedTargetsOnly`.
