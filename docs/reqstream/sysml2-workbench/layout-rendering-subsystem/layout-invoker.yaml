@@ -10,6 +10,10 @@ sections:
                 title: 'The LayoutInvoker shall request layout data for a selected predefined view from the loaded SysML model.'
                 justification: |
                   Rendering predefined diagrams depends on translating the current model view into the layout engine's input and output contract.
+                children:
+                  - 'Rendering-ProduceSvgOutput'
+                  - 'Rendering-PreserveDiagramPrimitives'
+                  - 'SysML2Tools-GenerateViewLayouts'
                 tests:
                   - 'RenderPredefinedView_DisplaysSvgDiagram'
 

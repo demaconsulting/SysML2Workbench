@@ -10,6 +10,12 @@ sections:
                 title: 'The WorkspacePanel shall present the current workspace sources as a tree, with folder sources expanding to their discovered files preserving on-disk subfolder hierarchy, and file sources as leaves.'
                 justification: |
                   Users need a visual inventory of every open source and, for folders, the files contributed by each one arranged the way they are actually organized on disk (not flattened), distinguishing expandable folder nodes from non-expandable file nodes.
+                children:
+                  - 'CommunityToolkitMvvm-GenerateObservablePanelProperties'
+                  - 'Dock-ComposeResizableDockLayout'
+                  - 'Dock-HostLayoutInDockControl'
+                  - 'Dock-RestoreClosedTool'
+                  - 'MaterialIcons-ProvideIconGlyphs'
                 tests:
                   - 'Construction_ZeroSources_ReportsEmptyTree'
                   - 'RebuildTree_FolderSource_ProducesSourceNodeWithFileChildren'

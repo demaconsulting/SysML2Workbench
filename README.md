@@ -97,7 +97,7 @@ on Windows/macOS it installs Appium and the NovaWindows/Mac2 driver, publishes
 the Desktop application, starts and polls a local Appium server, runs the
 tests, and always stops the server afterward; on Linux it publishes the
 Desktop application and delegates the whole test run to the pre-installed
-`selenium-webdriver-at-spi-run` wrapper (see `docs/design/ots/appium.md`).
+`selenium-webdriver-at-spi-run` wrapper (see `docs/design/ots/tools/appium.md`).
 
 [badge-forks]: https://img.shields.io/github/forks/demaconsulting/SysML2Workbench?style=plastic
 [badge-stars]: https://img.shields.io/github/stars/demaconsulting/SysML2Workbench?style=plastic

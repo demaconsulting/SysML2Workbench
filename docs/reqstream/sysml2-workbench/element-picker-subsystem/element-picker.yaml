@@ -12,6 +12,8 @@ sections:
                   Callers own the candidate list (which reflects domain-specific exclusions like stdlib names
                   or disallowed node kinds); the picker must faithfully replace its whole state on every refresh
                   so a workspace change never leaves a stale selection or chip row in place.
+                children:
+                  - 'CommunityToolkitMvvm-GenerateObservablePanelProperties'
                 tests:
                   - 'ElementPickerViewModel_SetCandidates_NullCandidates_Throws'
                   - 'ElementPickerViewModel_SetCandidates_AvailableTypeLabels_IsDistinctAndSorted'

@@ -41,6 +41,8 @@ sections:
                 title: 'The WorkspaceSourceSet shall discover every matching model file recursively under each folder source using the default glob options.'
                 justification: |
                   Folder sources are the primary way users add whole model trees, and discovery must find every nested `.sysml` file, not only top-level files.
+                children:
+                  - 'SysML2Tools-LoadWorkspaceModels'
                 tests:
                   - 'Resolve_FolderSource_DiscoversAllSysmlFilesRecursively'
 

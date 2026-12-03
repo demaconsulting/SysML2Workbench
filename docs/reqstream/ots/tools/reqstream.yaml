@@ -1,0 +1,39 @@
+---
+# ReqStream OTS tool requirements
+#
+# Requirements for the ReqStream requirements traceability tool.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'ReqStream Requirements'
+        requirements:
+          - id: 'ReqStream-RequirementsProcessing'
+            title: 'ReqStream shall read the hierarchical requirements YAML files and produce the requirements document.'
+            justification: |
+              The build-docs job runs ReqStream on requirements.yaml and its includes to publish the requirements document
+              and justifications of every release.
+            tags: [ots]
+            tests:
+              - 'ReqStream_RequirementsProcessing'
+              - 'ReqStream_ReportExport'
+
+          - id: 'ReqStream-TraceMatrix'
+            title: 'ReqStream shall generate a trace matrix linking requirements to test results.'
+            justification: |
+              ReqStream reads the TRX results of every CI job and writes the trace matrix that links each requirement to
+              its passing tests.
+            tags: [ots]
+            tests:
+              - 'ReqStream_TraceMatrix'
+
+          - id: 'ReqStream-Enforcement'
+            title: 'ReqStream shall fail when a requirement lacks passing test evidence or is orphaned.'
+            justification: |
+              ReqStream runs with --enforce in the build-docs job and with --lint --enforce in lint.ps1, so untested or
+              orphaned requirements and malformed requirements files fail the pipeline.
+            tags: [ots]
+            tests:
+              - 'ReqStream_EnforcementMode'
+              - 'ReqStream_OrphanDetection'
+              - 'ReqStream_Lint'

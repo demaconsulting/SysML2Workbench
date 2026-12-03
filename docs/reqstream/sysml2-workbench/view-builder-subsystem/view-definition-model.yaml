@@ -32,6 +32,8 @@ sections:
                   SysML2Tools 0.1.0-beta.8 exposes four distinct expose recursion kinds and an optional bracket-filter
                   expression on the two recursive kinds; the builder must let users select a kind and filter per target and
                   must flag combinations that are not valid SysML v2 syntax.
+                children:
+                  - 'SysML2Tools-ModelAccess'
                 tests:
                   - 'SetExposeRecursionKind_ChangesSelectedTargetKind'
                   - 'SetExposeRecursionKind_OneOfTwoSameQualifiedNameSelections_DoesNotAffectOther'

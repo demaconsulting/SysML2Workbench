@@ -12,4 +12,7 @@ package SysML2Workbench_WorkspaceSourceSet {
             requirementFiles = ("docs/reqstream/sysml2-workbench/workspace-subsystem/workspace-source-set.yaml");
         }
     }
+
+    // WorkspaceSourceSet discovers model files with the SysML2Tools GlobFileCollector
+    dependency WorkspaceSourceSet to OtsDependencies::SysML2Tools;
 }

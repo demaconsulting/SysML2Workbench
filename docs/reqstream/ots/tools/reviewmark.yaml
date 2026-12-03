@@ -1,0 +1,27 @@
+---
+# ReviewMark OTS tool requirements
+#
+# Requirements for the ReviewMark file review enforcement tool.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'ReviewMark Requirements'
+        requirements:
+          - id: 'ReviewMark-PlanAndReport'
+            title: 'ReviewMark shall generate the review plan and review report from .reviewmark.yaml.'
+            justification: |
+              The build-docs job runs ReviewMark to write the Code Review Plan and Code Review Report documents of every
+              release.
+            tags: [ots]
+            tests:
+              - 'ReviewMark_ReviewPlanGeneration'
+              - 'ReviewMark_ReviewReportGeneration'
+
+          - id: 'ReviewMark-Lint'
+            title: 'ReviewMark shall validate the review configuration file.'
+            justification: |
+              lint.ps1 runs 'dotnet reviewmark --lint' in the CI merge gate so a malformed .reviewmark.yaml fails the build.
+            tags: [ots]
+            tests:
+              - 'ReviewMark_Lint'

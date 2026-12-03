@@ -1,0 +1,33 @@
+---
+# FileAssert OTS tool requirements
+#
+# Requirements for the FileAssert tool that checks the generated documents and build outputs.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'FileAssert Requirements'
+        requirements:
+          - id: 'FileAssert-Operational'
+            title: 'FileAssert shall be installed and operational in the CI pipeline.'
+            justification: |
+              FileAssert answering --version and --help proves the tool is installed and loads before it is used to check
+              the build outputs that the other OTS evidence depends on.
+            tags: [ots]
+            tests:
+              - 'FileAssert_VersionDisplay'
+              - 'FileAssert_HelpDisplay'
+
+          - id: 'FileAssert-Validates'
+            title: 'FileAssert shall check generated files against the assertions in .fileassert.yaml.'
+            justification: |
+              FileAssert checks the HTML and PDF documents, the rendered SVG diagrams, and the SonarScanner report-task file,
+              asserting existence, size, structure, and content. Its assertions are the OTS evidence for Pandoc, WeasyPrint,
+              SysML2Tools rendering, and SonarScanner.
+            tags: [ots]
+            tests:
+              - 'FileAssert_File'
+              - 'FileAssert_Text'
+              - 'FileAssert_Html'
+              - 'FileAssert_Xml'
+              - 'FileAssert_Pdf'

@@ -12,4 +12,7 @@ package SysML2Workbench_DiagnosticsAggregator {
             requirementFiles = ("docs/reqstream/sysml2-workbench/workspace-subsystem/diagnostics-aggregator.yaml");
         }
     }
+
+    // DiagnosticsAggregator collects SysML2Tools diagnostics
+    dependency DiagnosticsAggregator to OtsDependencies::SysML2Tools;
 }

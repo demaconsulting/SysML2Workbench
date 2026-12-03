@@ -1,0 +1,13 @@
+---
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'Material.Icons.Avalonia Requirements'
+        requirements:
+          - id: 'MaterialIcons-ProvideIconGlyphs'
+            title: 'The SysML2Workbench shall use Material.Icons.Avalonia to draw the Material Design icons of its menus, toolbars, and workspace tree.'
+            justification: |
+              Material.Icons.Avalonia supplies the icon glyphs and the MaterialIcon control, so the workbench needs no image assets of its own for its menu, toolbar, and tree icons.
+            tests:
+              - 'IconKinds_UsedByWorkbench_ProvideGlyphPathData'
+              - 'MaterialIcon_HostedInWindow_ShowsAssignedKind'

@@ -37,3 +37,10 @@ chain at exactly that many connector hops. This scenario pins the correction mad
 0.2.0-beta.1 capped an unbounded connector walk at a single hop, which made the full connector closure unreachable at
 any setting and contradicted the workbench's "blank = unlimited" walk-depth label. The reported depths are also what let
 the results panel present impact as an increasing blast radius rather than a flat set.
+
+**ModelAccess_WorkspaceWithViewAndError_ProvidesViewsDiagnosticsAndFilters**: A workspace with a valid view in one
+file and a syntax error in another is loaded. The dependency reports the broken file as a `SysmlDiagnostic` with
+`DiagnosticSeverity.Error`, lists the view through `DiagramRenderer.GetViewIdentities`, gives the view's
+`SysmlViewNode` an expose member with the expected `ExposeRecursionKind`, and `FilterExpressionParser` accepts a valid
+filter and reports an invalid one. These are the types and helpers that the diagnostics, view-catalog, view-builder,
+and shell units use without loading, rendering, or querying themselves.

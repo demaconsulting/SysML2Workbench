@@ -33,14 +33,31 @@ input-files:
   - docs/verification/sysml2-workbench/app-shell-subsystem/view-builder-dialog.md
   - docs/verification/sysml2-workbench/app-shell-subsystem/query-dialog.md
   - docs/verification/ots.md
-  - docs/verification/ots/sysml2-tools.md
-  - docs/verification/ots/rendering.md
   - docs/verification/ots/avalonia.md
-  - docs/verification/ots/xunit.md
-  - docs/verification/ots/dock.md
-  - docs/verification/ots/communitytoolkit-mvvm.md
   - docs/verification/ots/avaloniaedit.md
-  - docs/verification/ots/appium.md
+  - docs/verification/ots/communitytoolkit-mvvm.md
+  - docs/verification/ots/dock.md
+  - docs/verification/ots/material-icons.md
+  - docs/verification/ots/rendering.md
+  - docs/verification/ots/svg-skia.md
+  - docs/verification/ots/sysml2-tools.md
+  - docs/verification/ots/tools/appium.md
+  - docs/verification/ots/tools/buildmark.md
+  - docs/verification/ots/tools/canvasnet.md
+  - docs/verification/ots/tools/fileassert.md
+  - docs/verification/ots/tools/lintmark.md
+  - docs/verification/ots/tools/pandoc.md
+  - docs/verification/ots/tools/reqstream.md
+  - docs/verification/ots/tools/reviewmark.md
+  - docs/verification/ots/tools/sarifmark.md
+  - docs/verification/ots/tools/sonarmark.md
+  - docs/verification/ots/tools/sonarscanner.md
+  - docs/verification/ots/tools/sysml2tools.md
+  - docs/verification/ots/tools/textlint.md
+  - docs/verification/ots/tools/versionmark.md
+  - docs/verification/ots/tools/weasyprint.md
+  - docs/verification/ots/tools/xunit.md
+  - docs/verification/ots/tools/yamllint.md
 template: template.html
 table-of-contents: true
 number-sections: true

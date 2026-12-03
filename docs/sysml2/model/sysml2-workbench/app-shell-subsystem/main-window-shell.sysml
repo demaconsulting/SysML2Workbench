@@ -12,4 +12,7 @@ package SysML2Workbench_MainWindowShell {
             requirementFiles = ("docs/reqstream/sysml2-workbench/app-shell-subsystem/main-window-shell.yaml");
         }
     }
+
+    // MainWindowShell checks custom-view validation results by SysML2Tools diagnostic severity
+    dependency MainWindowShell to OtsDependencies::SysML2Tools;
 }

@@ -12,4 +12,7 @@ package SysML2Workbench_ElementFilter {
             requirementFiles = ("docs/reqstream/sysml2-workbench/element-picker-subsystem/element-filter.yaml");
         }
     }
+
+    // ElementFilter generates its observable view-model properties with CommunityToolkit.Mvvm
+    dependency ElementFilter to OtsDependencies::CommunityToolkitMvvm;
 }

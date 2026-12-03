@@ -1,0 +1,21 @@
+---
+# SonarMark OTS tool requirements
+#
+# Requirements for the SonarMark tool that reports the SonarCloud quality results.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'SonarMark Requirements'
+        requirements:
+          - id: 'SonarMark-Report'
+            title: 'SonarMark shall generate a SonarCloud quality report.'
+            justification: |
+              The build-docs job runs SonarMark to retrieve the quality gate, issues, and hotspots of the analysis from
+              SonarCloud and write the SonarCloud section of the Code Quality document.
+            tags: [ots]
+            tests:
+              - 'SonarMark_QualityGateRetrieval'
+              - 'SonarMark_IssuesRetrieval'
+              - 'SonarMark_HotSpotsRetrieval'
+              - 'SonarMark_MarkdownReportGeneration'

@@ -12,4 +12,10 @@ package SysML2Workbench_ViewBuilderDialog {
             requirementFiles = ("docs/reqstream/sysml2-workbench/app-shell-subsystem/view-builder-dialog.yaml");
         }
     }
+
+    // ViewBuilderDialog generates its observable view-model properties with CommunityToolkit.Mvvm
+    dependency ViewBuilderDialog to OtsDependencies::CommunityToolkitMvvm;
+
+    // ViewBuilderDialog filters expose targets by SysML2Tools semantic-model node types
+    dependency ViewBuilderDialog to OtsDependencies::SysML2Tools;
 }

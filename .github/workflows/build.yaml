@@ -34,11 +34,6 @@ jobs:
         run: >
           dotnet tool restore
 
-      - name: Setup Python
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.14'
-
       # === CAPTURE TOOL VERSIONS ===
       # This section captures the versions of all tools used in the build process.
       # Downstream projects: Add any additional tools to capture here.
@@ -50,7 +45,7 @@ jobs:
           echo "Capturing tool versions..."
           dotnet versionmark --capture --job-id "quality" \
             --output "artifacts/versionmark-quality.json" -- \
-            dotnet git versionmark textlint lintmark
+            dotnet git versionmark textlint lintmark yamllint
           echo "✓ Tool versions captured"
 
       # === CAPTURE OTS SELF-VALIDATION RESULTS ===
@@ -63,6 +58,24 @@ jobs:
           dotnet versionmark
           --validate
           --results artifacts/versionmark-self-validation-quality.trx
+
+      - name: Run YamlLint self-validation
+        run: >
+          dotnet yamllint
+          --validate
+          --results artifacts/yamllint-self-validation.trx
+
+      - name: Run TextLint self-validation
+        run: >
+          dotnet textlint
+          --validate
+          --results artifacts/textlint-self-validation.trx
+
+      - name: Run LintMark self-validation
+        run: >
+          dotnet lintmark
+          --validate
+          --results artifacts/lintmark-self-validation.trx
 
       # === RUN QUALITY CHECKS ===
       # This section runs the linting and quality checks for the project.
@@ -195,6 +208,12 @@ jobs:
           dotnet dotnet-sonarscanner
           end
           /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
+
+      - name: Assert SonarScanner analysis with FileAssert
+        run: >
+          dotnet fileassert
+          --results artifacts/fileassert-sonarscanner-${{ matrix.os }}.trx
+          sonarscanner
 
       # === PACKAGE DISTRIBUTABLES ===
       # This section publishes self-contained distributables and zips/packages them for the
@@ -388,7 +407,7 @@ jobs:
       - name: Install Appium and the NovaWindows driver
         # Appium is pinned to the 3.x line: appium-novawindows-driver (1.5.0, the latest release) declares a
         # peer dependency on appium ^3 and refuses to install on Appium 4. Raise the pin once a NovaWindows
-        # release supports Appium 4 (see docs/design/ots/appium.md, "Server version pin").
+        # release supports Appium 4 (see docs/design/ots/tools/appium.md, "Server version pin").
         run: |
           npm install -g appium@3
           appium driver install --source=npm appium-novawindows-driver
@@ -607,6 +626,17 @@ jobs:
         shell: bash
         run: mkdir -p docs/generated
 
+      # === CANVASNET SELF-VALIDATION ===
+      # Every document definition runs the CanvasNet Pandoc filter (docs/filters/canvasnet.lua),
+      # so CanvasNet self-validation runs before the first document is compiled.
+      # Downstream projects: Add any additional diagram tool self-validation steps here.
+
+      - name: Run CanvasNet self-validation
+        run: >
+          dotnet canvasnet
+          --validate
+          --results artifacts/canvasnet-self-validation.trx
+
       # === COMPILE BUILD NOTES ===
       # This section generates the Build Notes document. BuildMark and VersionMark self-validations
       # run here to co-locate their evidence with the document that depends on their output.
@@ -638,7 +668,7 @@ jobs:
           dotnet buildmark
           --build-version ${{ inputs.version }}
           --report docs/build_notes/generated/build_notes.md
-          --report-depth 1
+          --depth 1
 
       - name: Display Build Notes Report
         shell: bash
@@ -715,7 +745,7 @@ jobs:
           --sarif artifacts/csharp.sarif
           --report docs/code_quality/generated/codeql-quality.md
           --heading "SysML2Workbench CodeQL Analysis"
-          --report-depth 1
+          --depth 1
 
       - name: Display CodeQL Quality Report
         shell: bash
@@ -734,7 +764,7 @@ jobs:
           --branch ${{ github.ref_name }}
           --token "$SONAR_TOKEN"
           --report docs/code_quality/generated/sonar-quality.md
-          --report-depth 1
+          --depth 1
 
       - name: Display SonarCloud Quality Report
         shell: bash

@@ -10,6 +10,8 @@ sections:
                 title: 'The SvgCanvasHost shall display rendered SVG diagram output inside the application''s diagram canvas.'
                 justification: |
                   The diagram viewer is the user-facing result of the layout and rendering pipeline.
+                children:
+                  - 'Avalonia-HostInteractiveDiagramSurface'
                 tests:
                   - 'LoadSvgDocument_DisplaysDiagramCanvas'
 

@@ -12,6 +12,7 @@ namespace DemaConsulting.SysML2Workbench.IntegrationTests;
 ///     locally on any OS) runs it for real.
 /// </summary>
 [Trait("Category", "Integration")]
+[Collection(DesktopApplicationCollection.Name)]
 public sealed class MainWindowLaunchIntegrationTests : AppiumTestBase
 {
     /// <summary>

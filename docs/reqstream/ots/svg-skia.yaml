@@ -1,0 +1,13 @@
+---
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'Svg.Controls.Skia.Avalonia Requirements'
+        requirements:
+          - id: 'SvgSkia-DisplaySvgDiagrams'
+            title: 'The SysML2Workbench shall use Svg.Controls.Skia.Avalonia to display the SVG text of a rendered diagram as an Avalonia image.'
+            justification: |
+              The layout renderer produces each diagram as SVG text; Svg.Controls.Skia.Avalonia parses that text and draws it in an Avalonia Image control, so the workbench needs no SVG renderer of its own.
+            tests:
+              - 'LoadFromSvg_SvgText_ImageReportsDocumentSize'
+              - 'SvgImage_InImageControl_MeasuresAndRendersDocument'

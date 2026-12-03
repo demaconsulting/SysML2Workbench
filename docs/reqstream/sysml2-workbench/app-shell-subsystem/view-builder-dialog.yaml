@@ -34,6 +34,8 @@ sections:
                   instead of crashing the dialog. A user editing a previously-valid definition into an invalid
                   one (for example removing all expose targets) must not be misled by a stale, previously
                   rendered diagram that no longer matches the current configuration.
+                children:
+                  - 'CommunityToolkitMvvm-GenerateObservablePanelProperties'
                 tests:
                   - 'SetViewKind_UpdatesDefinitionAndRaisesPreviewChanged'
                   - 'SetFilterExpression_UpdatesDefinitionAndRaisesPreviewChanged'
@@ -76,6 +78,8 @@ sections:
                   ListBox; letting the user narrow by kind (part def, part, package, etc.) and/or name text
                   makes finding the right expose target practical without scrolling through the entire
                   workspace, while the "part" default keeps the picker usefully narrowed out of the box.
+                children:
+                  - 'SysML2Tools-ModelAccess'
                 tests:
                   - 'RefreshFromWorkspace_ComputesTypeLabelsPerNodeKind'
                   - 'RefreshFromWorkspace_AvailableExposeTargetTypeLabels_IsDistinctAndSorted'

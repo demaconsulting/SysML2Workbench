@@ -1,10 +1,11 @@
 ---
-# Quality/process requirements grouping SysML2Workbench's use of off-the-shelf (OTS)
-# UI frameworks, testing tools, and in-house library dependencies. These requirements
-# exist so that OTS-derived requirements (which describe capabilities the desktop
-# application relies on from third-party or sibling-repository components, not
-# user-visible SysML2Workbench functionality) are not reported as orphans by
-# `dotnet reqstream --requirements requirements.yaml --enforce`.
+# Quality/process requirements grouping SysML2Workbench's use of off-the-shelf (OTS) tools:
+# the test frameworks and the build, documentation, and compliance tooling that never ships.
+# These requirements exist so that OTS tool requirements (which describe capabilities the
+# repository's build and quality pipeline relies on, not user-visible SysML2Workbench
+# functionality) are not reported as orphans by
+# `dotnet reqstream --requirements requirements.yaml --enforce`. Runtime OTS requirements are
+# children of the unit requirements that rely on them instead.
 sections:
   - title: 'Quality Requirements'
     requirements:
@@ -23,36 +24,87 @@ sections:
           - 'Appium-DriveDesktopApplicationEndToEnd'
           - 'Appium-LocateControlsByAutomationId'
 
-      - id: 'SysML2Workbench-Quality-DesktopShell'
-        title: 'The application shall rely on Avalonia and AvaloniaEdit to host the cross-platform desktop UI shell and syntax-highlighted text views.'
+      - id: 'SysML2Workbench-Quality-BuildIntegrity'
+        title: 'The repository''s build pipeline shall rely on BuildMark and VersionMark to record the build and the versions of the tools that produced it.'
         tags: [quality]
         justification: |
-          The desktop shell, diagram surface, and context-menu interactions depend on
-          Avalonia's cross-platform UI hosting, and read-only syntax-highlighted
-          SysML text views depend on AvaloniaEdit. This grouping requirement links
-          those OTS requirements to the quality root so they participate in orphan
-          detection without being falsely reported as disconnected from
-          SysML2Workbench functionality.
+          Every release records its build notes and the tool versions of each CI job.
+          This grouping requirement links those OTS requirements to the quality root.
         children:
-          - 'Avalonia-HostDesktopShell'
-          - 'Avalonia-HostInteractiveDiagramSurface'
-          - 'Avalonia-CopyDiagramAsSysmlViaContextMenu'
-          - 'AvaloniaEdit-RenderReadOnlySyntaxHighlightedText'
-          - 'AvaloniaEdit-LoadEmbeddedSysmlHighlighting'
+          - 'BuildMark-ReportGeneration'
+          - 'VersionMark-Report'
 
-      - id: 'SysML2Workbench-Quality-ModelingEngine'
-        title: 'The application shall rely on the DemaConsulting.SysML2Tools and DemaConsulting.Rendering libraries to load workspaces, resolve impact, and render diagrams.'
+      - id: 'SysML2Workbench-Quality-StaticAnalysis'
+        title: 'The repository shall rely on SonarScanner, SonarMark, and SarifMark to analyze the code and report the static-analysis results.'
         tags: [quality]
         justification: |
-          Workspace loading, view-layout generation, and connection-aware impact
-          analysis depend on the SysML2Tools library, and SVG diagram output depends
-          on the Rendering library preserving diagram primitives. This grouping
-          requirement links those OTS requirements to the quality root so they
-          participate in orphan detection without being falsely reported as
-          disconnected from SysML2Workbench functionality.
+          Code quality evidence depends on SonarScanner submitting the analysis to
+          SonarCloud, SonarMark reporting its results, and SarifMark reporting the
+          CodeQL results. This grouping requirement links those OTS requirements to the
+          quality root.
         children:
-          - 'SysML2Tools-LoadWorkspaceModels'
-          - 'SysML2Tools-GenerateViewLayouts'
-          - 'SysML2Tools-ConnectionAwareImpactAnalysis'
-          - 'Rendering-ProduceSvgOutput'
-          - 'Rendering-PreserveDiagramPrimitives'
+          - 'SonarScanner-Analysis'
+          - 'SonarMark-Report'
+          - 'SarifMark-Report'
+
+      - id: 'SysML2Workbench-Quality-PeerReview'
+        title: 'The repository shall rely on ReviewMark to plan, report, and validate file reviews.'
+        tags: [quality]
+        justification: |
+          Peer-review compliance depends on ReviewMark's plan, report, and lint
+          capabilities. This grouping requirement links those OTS requirements to the
+          quality root.
+        children:
+          - 'ReviewMark-PlanAndReport'
+          - 'ReviewMark-Lint'
+
+      - id: 'SysML2Workbench-Quality-DocumentationGeneration'
+        title: 'The repository shall rely on Pandoc, CanvasNet, and WeasyPrint to generate the HTML and PDF documents.'
+        tags: [quality]
+        justification: |
+          Document generation depends on Pandoc's conversion, CanvasNet's diagram
+          filter, and WeasyPrint's PDF rendering. This grouping requirement links those
+          OTS requirements to the quality root.
+        children:
+          - 'Pandoc-HtmlConversion'
+          - 'CanvasNet-PandocFilter'
+          - 'WeasyPrint-PdfConversion'
+
+      - id: 'SysML2Workbench-Quality-RequirementsTraceability'
+        title: 'The repository shall rely on ReqStream and FileAssert to trace requirements to evidence and check the generated outputs.'
+        tags: [quality]
+        justification: |
+          Requirements traceability depends on ReqStream, and generated-output
+          verification depends on FileAssert. This grouping requirement links those OTS
+          requirements to the quality root.
+        children:
+          - 'ReqStream-RequirementsProcessing'
+          - 'ReqStream-TraceMatrix'
+          - 'ReqStream-Enforcement'
+          - 'FileAssert-Operational'
+          - 'FileAssert-Validates'
+
+      - id: 'SysML2Workbench-Quality-SoftwareStructureModeling'
+        title: 'The repository shall rely on SysML2Tools to lint and render the software-structure model.'
+        tags: [quality]
+        justification: |
+          Software-structure documentation depends on SysML2Tools' model linting and
+          diagram rendering. This grouping requirement links those OTS requirements to
+          the quality root.
+        children:
+          - 'SysML2Tools-Lint'
+          - 'SysML2Tools-Render'
+
+      - id: 'SysML2Workbench-Quality-Linting'
+        title: 'The repository shall rely on YamlLint, LintMark, and TextLint to lint its YAML, Markdown, and spelling.'
+        tags: [quality]
+        justification: |
+          The CI merge gate (lint.ps1) fails on YAML, Markdown, and spelling findings;
+          fixing is a local fix.ps1 step. This grouping requirement links those OTS
+          requirements to the quality root.
+        children:
+          - 'YamlLint-Lint'
+          - 'YamlLint-Fix'
+          - 'LintMark-Lint'
+          - 'LintMark-Fix'
+          - 'TextLint-SpellCheck'

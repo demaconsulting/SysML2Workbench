@@ -2,6 +2,10 @@
 
 SysML2Workbench uses Avalonia 12 as the cross-platform desktop UI framework
 for the application shell, control tree, data binding, and input handling.
+This OTS item covers the Avalonia packages that ship with the application:
+`Avalonia`, `Avalonia.Desktop`, `Avalonia.Skia`, `Avalonia.Themes.Fluent`,
+`Avalonia.Fonts.Inter`, and `Avalonia.Controls.DataGrid` (the Query dialog's
+results table).
 
 ### Purpose
 

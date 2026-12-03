@@ -1,0 +1,19 @@
+---
+# SarifMark OTS tool requirements
+#
+# Requirements for the SarifMark tool that reports the CodeQL results.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'SarifMark Requirements'
+        requirements:
+          - id: 'SarifMark-Report'
+            title: 'SarifMark shall convert the CodeQL SARIF results into a Markdown report.'
+            justification: |
+              The build-docs job runs SarifMark on the CodeQL SARIF file to write the CodeQL section of the Code Quality
+              document of every release.
+            tags: [ots]
+            tests:
+              - 'SarifMark_SarifReading'
+              - 'SarifMark_MarkdownReportGeneration'

@@ -27,5 +27,7 @@ sections:
                   SysML2Tools 0.1.0-beta.8 defines four distinct expose recursion kinds, two of which support an optional
                   bracket-filter expression; exported text must use the exact textual form matching each target's selected
                   kind and filter so it remains valid, semantically-correct SysML v2 syntax.
+                children:
+                  - 'SysML2Tools-ModelAccess'
                 tests:
                   - 'FormatExposeClause_EachRecursionKind_EmitsCorrectExposeStatement'

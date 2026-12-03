@@ -10,6 +10,8 @@ sections:
                 title: 'The ViewCatalogPresenter shall list the predefined views defined in the loaded model that are supported by the workbench.'
                 justification: |
                   The presenter is the unit responsible for exposing the model's available view definitions to the UI.
+                children:
+                  - 'SysML2Tools-ModelAccess'
                 tests:
                   - 'LoadedModel_ListsSupportedViewDefinitions'
 

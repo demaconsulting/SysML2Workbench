@@ -57,6 +57,8 @@ sections:
                   deliberately instead of guessing which one the tool answered. Keeping the walk-depth
                   wording free of connector-specific exceptions matches the engine, where depth bounds all
                   edge kinds uniformly.
+                children:
+                  - 'SysML2Tools-ConnectionAwareImpactAnalysis'
                 tests:
                   - 'QueryDialogViewModel_BuildOptions_ImpactVerbWithIncludeConnections_SetsIncludeConnections'
                   - 'QueryDialogViewModel_BuildOptions_NonImpactVerb_OmitsIncludeConnections'
@@ -104,5 +106,7 @@ sections:
                   result, right-click to copy it somewhere else" is the whole feature; verifying it once
                   end-to-end against a headless Avalonia stack catches menu/dialog/clipboard wiring regressions
                   the pure view-model tests cannot see.
+                children:
+                  - 'CommunityToolkitMvvm-NotifySelectionChanges'
                 tests:
                   - 'QueryDialog_SelectDescribeAndCopyAsMarkdown_PlacesRenderedMarkdownOnClipboard'

@@ -12,4 +12,7 @@ package SysML2Workbench_ViewDefinitionModel {
             requirementFiles = ("docs/reqstream/sysml2-workbench/view-builder-subsystem/view-definition-model.yaml");
         }
     }
+
+    // ViewDefinitionModel validates expose targets and filters with SysML2Tools
+    dependency ViewDefinitionModel to OtsDependencies::SysML2Tools;
 }

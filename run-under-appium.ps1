@@ -44,7 +44,7 @@ $commandArgs = if ($Command.Count -gt 1) { $Command[1..($Command.Count - 1)] } e
 if ($IsLinux) {
     $atSpiRun = Get-Command selenium-webdriver-at-spi-run -ErrorAction SilentlyContinue
     if (-not $atSpiRun) {
-        Write-Error "selenium-webdriver-at-spi-run was not found on PATH. Build and install it from https://invent.kde.org/sdk/selenium-webdriver-at-spi (see docs/design/ots/appium.md), then re-run."
+        Write-Error "selenium-webdriver-at-spi-run was not found on PATH. Build and install it from https://invent.kde.org/sdk/selenium-webdriver-at-spi (see docs/design/ots/tools/appium.md), then re-run."
         exit 1
     }
 

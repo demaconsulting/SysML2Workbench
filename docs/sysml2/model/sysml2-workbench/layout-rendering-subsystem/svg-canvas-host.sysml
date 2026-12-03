@@ -12,4 +12,7 @@ package SysML2Workbench_SvgCanvasHost {
             requirementFiles = ("docs/reqstream/sysml2-workbench/layout-rendering-subsystem/svg-canvas-host.yaml");
         }
     }
+
+    // SvgCanvasHost keeps its viewport offset as an Avalonia Point
+    dependency SvgCanvasHost to OtsDependencies::Avalonia;
 }

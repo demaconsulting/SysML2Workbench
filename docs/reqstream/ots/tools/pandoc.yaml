@@ -1,0 +1,26 @@
+---
+# Pandoc OTS tool requirements
+#
+# Requirements for the Pandoc tool that converts the Markdown documents to HTML.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'Pandoc Requirements'
+        requirements:
+          - id: 'Pandoc-HtmlConversion'
+            title: 'Pandoc shall convert the Markdown document collections to standalone HTML documents.'
+            justification: |
+              The build-docs job runs Pandoc with each docs/*/definition.yaml and the HTML template. FileAssert checks that
+              each generated HTML file exists, has a title element in its head (present only when the template was applied),
+              and contains the expected document text. The requirements and trace-matrix HTML are generated after ReqStream
+              publishes, so their checks cannot be evidence here.
+            tags: [ots]
+            tests:
+              - 'Pandoc_BuildNotesHtml'
+              - 'Pandoc_CodeQualityHtml'
+              - 'Pandoc_ReviewPlanHtml'
+              - 'Pandoc_ReviewReportHtml'
+              - 'Pandoc_DesignHtml'
+              - 'Pandoc_VerificationHtml'
+              - 'Pandoc_UserGuideHtml'

@@ -12,4 +12,10 @@ package SysML2Workbench_QueryDialog {
             requirementFiles = ("docs/reqstream/sysml2-workbench/app-shell-subsystem/query-dialog.yaml");
         }
     }
+
+    // QueryDialog generates its observable view-model properties with CommunityToolkit.Mvvm
+    dependency QueryDialog to OtsDependencies::CommunityToolkitMvvm;
+
+    // QueryDialog runs element queries through the SysML2Tools QueryEngine
+    dependency QueryDialog to OtsDependencies::SysML2Tools;
 }

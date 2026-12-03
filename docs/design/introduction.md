@@ -116,11 +116,11 @@ dependency boundary:
   black-box, system-level tests that launch the real, compiled
   `DemaConsulting.SysML2Workbench.Desktop` executable and drive it through
   its actual accessibility tree, the same way a user would. This tier has no
-  `ProjectReference` to the local UI project (see `docs/design/ots/appium.md`).
-- **`test/OtsSoftwareTests`** — a sibling, not a duplicate, of the above: it
-  qualifies the OTS dependencies themselves (Avalonia, Dock, AvaloniaEdit,
-  SysML2Tools, Rendering) against their own OTS requirements, using the same
-  headless-Avalonia mechanism as `UiTests` but for a different purpose.
+  `ProjectReference` to the local UI project (see `docs/design/ots/tools/appium.md`).
+- **`test/OtsSoftwareTests`** — a sibling, not a duplicate, of the above: it qualifies the runtime OTS dependencies
+  themselves (Avalonia, Dock, AvaloniaEdit, Material.Icons.Avalonia, Svg.Controls.Skia.Avalonia, SysML2Tools, Rendering)
+  against their own OTS requirements, using the same headless-Avalonia mechanism as `UiTests` but for a different
+  purpose.
 
 Only the Windows/NovaWindows path of `IntegrationTests` runs automatically in
 CI today (`.github/workflows/build.yaml`'s `appium-windows-integration-tests`
@@ -130,7 +130,7 @@ NSAccessibility (Appium's Mac2 driver) and Linux's AT-SPI2 (via KDE's
 correct OS-branching code for all three platforms, so a developer can run
 this tier locally on macOS or Linux too - but neither has a provisioned CI
 runner today, so only Windows is validated in CI - see
-`docs/design/ots/appium.md` for the integration pattern. `build.ps1 -All`
+`docs/design/ots/tools/appium.md` for the integration pattern. `build.ps1 -All`
 and the cross-platform `build` job's `Test` step both exclude
 `IntegrationTests`' tests carrying the `Integration` trait via
 `--filter "Category!=Integration"`, so adding `IntegrationTests` to
@@ -163,11 +163,17 @@ Each local software item has corresponding artifacts in parallel directory trees
 - Source: `src/{SystemName}[/{SubsystemName}...]/{Item}.cs`
 - Tests: `test/{SystemName}.Tests[/{SubsystemName}...]/{Item}Tests.cs`
 
-OTS items have integration/usage design documentation parallel to system folders:
+Runtime OTS items (shipped NuGet libraries) have integration/usage design documentation parallel to system folders:
 
 - Requirements: `docs/reqstream/ots/{ots-name}.yaml`
 - Design: `docs/design/ots/{ots-name}.md`
 - Verification: `docs/verification/ots/{ots-name}.md`
+
+OTS tools (build, test, documentation, and compliance tools that never ship) are in `ots/tools/`:
+
+- Requirements: `docs/reqstream/ots/tools/{tool-name}.yaml`
+- Design: `docs/design/ots/tools/{tool-name}.md`
+- Verification: `docs/verification/ots/tools/{tool-name}.md`
 
 Shared Packages have integration/usage design documentation parallel to system and OTS folders:
 

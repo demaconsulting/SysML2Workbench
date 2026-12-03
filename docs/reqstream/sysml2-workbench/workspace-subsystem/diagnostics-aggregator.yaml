@@ -10,6 +10,8 @@ sections:
                 title: 'The DiagnosticsAggregator shall combine diagnostics from all tracked workspace files into one workspace-level collection.'
                 justification: |
                   The diagnostics panel depends on a unified diagnostic source instead of separate per-file error lists.
+                children:
+                  - 'SysML2Tools-ModelAccess'
                 tests:
                   - 'WorkspaceState_CombinesAllFileDiagnostics'
 

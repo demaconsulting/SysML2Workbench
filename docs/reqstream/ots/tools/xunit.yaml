@@ -1,0 +1,35 @@
+---
+# xUnit OTS tool requirements
+#
+# xUnit is the unit-testing framework of the repository. It never ships, so it is verified by the CI
+# test run itself: the named tests below are real repository tests that xUnit must discover, execute,
+# and record in the TRX results.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'XUnit Requirements'
+        requirements:
+          - id: 'XUnit-ExecuteAutomatedVerification'
+            title: 'The SysML2Workbench repository shall use xUnit to execute automated verification for system, subsystem, unit, and OTS integration behavior.'
+            justification: |
+              The repository's compliance workflow needs a test framework that can run the automated evidence linked from requirements. A passing CI test run in which xUnit discovers and executes the named unit, headless UI, and OTS integration tests is the evidence.
+            tags: [ots]
+            tests:
+              - 'ExportDefinition_EmitsSysmlViewSnippet'
+              - 'ElementTypeLabeler_GetTypeLabel_DefinitionNode_ReturnsDefinitionKeyword'
+              - 'LogEvent_WritesTimestampedEntry'
+              - 'WorkspacePanelToolView_Startup_EmptyWorkspace_ShowsEmptyState'
+              - 'RenderLayout_ProducesSvgDocument'
+
+          - id: 'XUnit-ProvideTraceableTestEvidence'
+            title: 'The SysML2Workbench repository shall use xUnit test results as traceable evidence for ReqStream-linked requirement verification.'
+            justification: |
+              ReqStream traceability depends on consistent automated test method names and pass/fail results from the repository's verification framework. The named tests appearing as passed in the TRX results that ReqStream reads is the evidence.
+            tags: [ots]
+            tests:
+              - 'ExportDefinition_EmitsSysmlViewSnippet'
+              - 'ElementTypeLabeler_GetTypeLabel_DefinitionNode_ReturnsDefinitionKeyword'
+              - 'LogEvent_WritesTimestampedEntry'
+              - 'WorkspacePanelToolView_Startup_EmptyWorkspace_ShowsEmptyState'
+              - 'RenderLayout_ProducesSvgDocument'
