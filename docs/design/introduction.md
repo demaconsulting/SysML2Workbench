@@ -130,7 +130,7 @@ dependency boundary:
 
 Only the Windows/NovaWindows path of `IntegrationTests` runs automatically in
 CI today (`.github/workflows/build.yaml`'s `appium-windows-integration-tests`
-job, `windows-latest`). Avalonia 12.1.0 also exposes controls to macOS's
+job, `windows-latest`). Avalonia (version pinned in the project files) also exposes controls to macOS's
 NSAccessibility (Appium's Mac2 driver) and Linux's AT-SPI2 (via KDE's
 `selenium-webdriver-at-spi`), and `AppFixture`/`run-under-appium.ps1` contain
 correct OS-branching code for all three platforms, so a developer can run

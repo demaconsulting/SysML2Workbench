@@ -33,6 +33,8 @@ and UI behavior instead of duplicating language infrastructure.
   library also reports per-entry traversal metadata (depth, the resolved
   relation kind that reached the entry, and the far endpoint behind a
   connection roll-up) which the dialog surfaces directly.
+- **SysML v2 keyword list** — the literal names of the generated
+  `SysMLv2Lexer` supply the keywords the source-text viewer highlights.
 
 ### Integration Pattern
 
@@ -58,3 +60,10 @@ impact connection-awareness) on the selected verb so no other verb's option
 payload is affected. Result entries are projected once into a flattened
 row record for display, reading the library's machine-readable traversal
 metadata rather than parsing its human-readable detail text.
+
+SourceTextDocument reads the lexer's private static `_LiteralNames` table by
+reflection, once per process, to build its keyword highlighting rule. The
+lexer exposes no public keyword list, so the read is guarded: if a dependency
+update renames or removes the table, the viewer falls back to a built-in
+keyword list instead of failing. The OTS test of this table detects such an
+update.

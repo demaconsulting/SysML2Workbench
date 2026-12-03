@@ -27,5 +27,6 @@ sections:
                   plain text.
                 children:
                   - 'AvaloniaEdit-LoadEmbeddedSysmlHighlighting'
+                  - 'SysML2Tools-ProvideLexerKeywords'
                 tests:
                   - 'SourceTextDocumentView_OpenedFile_ShowsReadOnlySysmlHighlightedText'

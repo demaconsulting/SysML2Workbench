@@ -28,7 +28,7 @@ will be displayed by SvgCanvasHost.
 > workspace so the ephemeral preview node never mutates the live loaded
 > workspace.
 >
-> As of SysML2Tools 0.1.0-beta.8, the constructed `SysmlViewNode` also
+> With the SysML2Tools version pinned in the project file, the constructed `SysmlViewNode` also
 > populates `ResolvedExposeMembers` (one `(ExposeMember, ResolvedQualifiedName)`
 > pair per selected target) alongside `ExposeMembers`: `ExposeScopeResolver`
 > treats a view node with no `ResolvedExposeMembers` as unscoped and renders

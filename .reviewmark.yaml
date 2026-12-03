@@ -45,6 +45,7 @@ reviews:
       - docs/verification/introduction.md
       - docs/verification/sysml2-workbench.md
       - test/**/SysML2WorkbenchTests.cs
+      - test/DemaConsulting.SysML2Workbench.Tests/GlobalUsings.cs
   - id: SysML2Workbench-Design
     title: Review that SysML2Workbench Design is Consistent and Complete
     context: [docs/reqstream/sysml2-workbench.yaml]
@@ -295,8 +296,6 @@ reviews:
       - docs/verification/sysml2-workbench/app-shell-subsystem/main-window-shell.md
       - src/**/AppShellSubsystem/MainWindowShell.cs
       - test/**/AppShellSubsystem/MainWindowShellTests.cs
-      - test/DemaConsulting.SysML2Workbench.UiTests/GlobalUsings.cs
-      - test/DemaConsulting.SysML2Workbench.UiTests/TestAppBuilder.cs
   - id: SysML2Workbench-AppShellSubsystem-WorkspacePanel
     title: Review that SysML2Workbench AppShellSubsystem WorkspacePanel Implementation is Correct
     context:
@@ -374,6 +373,8 @@ reviews:
       - src/**/AppShellSubsystem/MainWindowView.axaml.cs
       - src/**/AppShellSubsystem/WorkbenchDockFactory.cs
       - test/**/AppShellSubsystem/MainWindowUiTests.cs
+      - test/DemaConsulting.SysML2Workbench.UiTests/GlobalUsings.cs
+      - test/DemaConsulting.SysML2Workbench.UiTests/TestAppBuilder.cs
   - id: SysML2Workbench-AppShellSubsystem-PredefinedViewsPanel
     title: Review that SysML2Workbench AppShellSubsystem PredefinedViewsPanel Implementation is Correct
     context:
@@ -536,6 +537,8 @@ reviews:
       - docs/design/ots/avalonia.md
       - docs/verification/ots/avalonia.md
       - test/OtsSoftwareTests/AvaloniaTests.cs
+      - test/OtsSoftwareTests/GlobalUsings.cs
+      - test/OtsSoftwareTests/TestAppBuilder.cs
   - id: OTS-Dock
     title: Review that Dock Provides Required Functionality
     paths:
