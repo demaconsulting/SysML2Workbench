@@ -1,6 +1,6 @@
 ## Avalonia
 
-SysML2Workbench uses Avalonia 12 as the cross-platform desktop UI framework
+SysML2Workbench uses Avalonia as the cross-platform desktop UI framework
 for the application shell, control tree, data binding, and input handling.
 This OTS item covers the Avalonia packages that ship with the application:
 `Avalonia`, `Avalonia.Desktop`, `Avalonia.Skia`, `Avalonia.Themes.Fluent`,
@@ -9,7 +9,7 @@ results table).
 
 ### Purpose
 
-Avalonia 12 was chosen because it supports a single .NET UI codebase across
+Avalonia was chosen because it supports a single .NET UI codebase across
 Windows, Linux, and macOS while fitting the repository's desktop-only scope. It
 provides the windowing, control composition, and binding infrastructure needed
 for the main shell, diagnostics panel, and diagram canvas without requiring

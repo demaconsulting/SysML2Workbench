@@ -1,6 +1,6 @@
 # Toolchain Setup
 
-SysML2Workbench is a cross-platform Avalonia 12 desktop application built on .NET
+SysML2Workbench is a cross-platform Avalonia desktop application built on .NET
 
 and the DemaConsulting.SysML2Tools and DemaConsulting.Rendering NuGet packages.
 
@@ -8,7 +8,7 @@ The exact pinned SDK version is not finalized yet, so use the repository's decla
 
 version when a `global.json` is added. Until then, use a current stable .NET SDK
 
-that is compatible with Avalonia 12 and this solution.
+that is compatible with the referenced Avalonia version and this solution.
 
 ## Baseline Tools
 
@@ -16,11 +16,11 @@ that is compatible with Avalonia 12 and this solution.
 
 - Install Git so the repository can be cloned, updated, and built from a local workspace.
 
-- Install PowerShell 7 if it is not already available, because repository automation uses `pwsh`.
+- Install PowerShell (`pwsh`) if it is not already available, because repository automation uses `pwsh`.
 
 ## Recommended IDEs
 
-- Visual Studio 2022 with the .NET desktop development workload
+- Visual Studio with the .NET desktop development workload
 
 - JetBrains Rider with .NET support enabled
 

@@ -109,12 +109,12 @@ that those invocations do not start.
 ### Server version pin
 
 Both `build.ps1 -IntegrationTest` and the `appium-windows-integration-tests` CI job install the Appium server as
-`appium@3` rather than the latest release. Appium 4.0.0 was published while `appium-novawindows-driver` 1.5.0 (its
-latest release) still declares a peer dependency on `appium ^3`, so on Appium 4 the driver install fails before any
-test runs ("cannot be installed because the server version it requires (^3.0.0-rc.2) does not meet the currently
-installed one (4.0.0)"). The pin is temporary: it waits on an `appium-novawindows-driver` release that supports
-Appium 4, after which both install sites should move to that Appium major version together. The Mac2 driver used by
-local macOS runs supports Appium 3, so the same pin applies there.
+`appium@3` rather than the latest release. A newer Appium major version has been published, but the latest
+`appium-novawindows-driver` release still declares a peer dependency on `appium ^3`, so on the newer major version the
+driver install fails before any test runs (the driver reports that the server version it requires does not meet the
+installed one). The pin is temporary: it waits on an `appium-novawindows-driver` release that supports the newer
+Appium major version, after which both install sites should move to that major version together. The Mac2 driver used
+by local macOS runs supports the pinned major version, so the same pin applies there.
 
 ### Troubleshooting: "Failed to locate window of the app." on Windows
 
