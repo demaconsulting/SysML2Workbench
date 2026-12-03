@@ -484,4 +484,47 @@ public sealed class AvaloniaTests : IDisposable
         dialog.Close();
         window.Close();
     }
+
+    /// <summary>
+    ///     Validates that a control shown in a window resolves through <see cref="TopLevel.GetTopLevel" /> to a
+    ///     top level whose <see cref="TopLevel.Clipboard" /> stores text and reads the same text back, the
+    ///     Avalonia path the workbench's clipboard service writes through.
+    /// </summary>
+    [AvaloniaFact]
+    public async Task TopLevelClipboard_ControlInShownWindow_RoundTripsText()
+    {
+        // Arrange
+        var control = new Border();
+        var window = new Window { Content = control };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        // Act
+        var clipboard = TopLevel.GetTopLevel(control)?.Clipboard;
+        Assert.NotNull(clipboard);
+        await clipboard.SetTextAsync("view Sample { expose Engine; }");
+        var text = await clipboard.TryGetTextAsync();
+
+        // Assert
+        Assert.Equal("view Sample { expose Engine; }", text);
+
+        window.Close();
+    }
+
+    /// <summary>
+    ///     Validates that a control that is not shown in any window resolves to no top level, the case in which
+    ///     the workbench's clipboard service logs that no clipboard is available instead of writing.
+    /// </summary>
+    [AvaloniaFact]
+    public void TopLevel_ControlInNoWindow_IsNull()
+    {
+        // Arrange
+        var control = new Border();
+
+        // Act
+        var topLevel = TopLevel.GetTopLevel(control);
+
+        // Assert
+        Assert.Null(topLevel);
+    }
 }

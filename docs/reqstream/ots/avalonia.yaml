@@ -24,3 +24,11 @@ sections:
               Every rendered diagram tab needs a discoverable, in-place way to copy its underlying SysML view text without navigating away to a separate panel or dialog, and Avalonia's real ContextMenu/Clipboard integration is the genuine end-to-end behavior being qualified rather than a mocked UI harness.
             tests:
               - 'DiagramContextMenu_CopyAsSysml_CopiesSnippetToClipboard'
+
+          - id: 'Avalonia-WriteTextToClipboard'
+            title: 'The SysML2Workbench shall use Avalonia''s TopLevel.Clipboard, reached from a control through TopLevel.GetTopLevel, to place text on the clipboard of the window that shows the control.'
+            justification: |
+              Copy commands in diagram tabs and the Query dialog write text through one clipboard seam anchored to a control, so the workbench relies on Avalonia resolving a shown control to its window's clipboard and storing the text there, and on a control in no window resolving to no top level, which the seam reports instead of failing.
+            tests:
+              - 'TopLevelClipboard_ControlInShownWindow_RoundTripsText'
+              - 'TopLevel_ControlInNoWindow_IsNull'

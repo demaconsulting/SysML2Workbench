@@ -25,3 +25,10 @@ own `TopLevel.Clipboard` is then read back via `TryGetTextAsync`, and its text i
 `MainWindowShell.ExportTabAsSysmlSnippet` independently generates for the same tab - proving the whole
 click-to-clipboard path (context menu, view-model command, `IClipboardService` seam, and the real Avalonia clipboard)
 works end-to-end through the actual framework, not a mock.
+
+**TopLevelClipboard_ControlInShownWindow_RoundTripsText**: A control shown in a headless window is resolved through
+`TopLevel.GetTopLevel`, text is written to that top level's `Clipboard`, and the dependency proves it reads the same
+text back through `TryGetTextAsync`.
+
+**TopLevel_ControlInNoWindow_IsNull**: A control that is in no window resolves to no top level, so the clipboard seam
+can detect that no clipboard is reachable.

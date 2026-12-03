@@ -12,7 +12,7 @@ sections:
                   Diagram tabs and the Query dialog both copy text for the user to paste elsewhere, and need one
                   way to reach the clipboard of the window they are shown in.
                 children:
-                  - 'Avalonia-CopyDiagramAsSysmlViaContextMenu'
+                  - 'Avalonia-WriteTextToClipboard'
                 tests:
                   - 'AvaloniaClipboardService_AnchorInShownWindow_PlacesTextOnClipboard'
                   - 'AvaloniaClipboardService_NullAnchor_ThrowsArgumentNullException'
