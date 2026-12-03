@@ -11,6 +11,7 @@ namespace DemaConsulting.SysML2Workbench.IntegrationTests;
 ///     (and a developer running <c>build.ps1 -IntegrationTest</c> locally on any OS) runs it for real.
 /// </summary>
 [Trait("Category", "Integration")]
+[Collection(DesktopApplicationCollection.Name)]
 public sealed class QueryDialogIntegrationTests : AppiumTestBase
 {
     /// <summary>
