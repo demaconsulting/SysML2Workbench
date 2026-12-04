@@ -181,21 +181,27 @@ jobs:
           /d:sonar.scanner.scanAll=false
 
       - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: >
           dotnet build
           --no-restore
           --configuration Release
-          --property:Version=${{ inputs.version }}
+          --property:Version="$VERSION"
 
       - name: Test
         # IntegrationTests' Appium-driven tests are excluded here (Category!=Integration) because no Appium
         # server is running in this cross-platform matrix job; they run for real only in the dedicated
         # appium-windows-integration-tests job below, on windows-latest, where an Appium server is started.
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: >
           dotnet test
           --no-build
           --configuration Release
-          --property:Version=${{ inputs.version }}
+          --property:Version="$VERSION"
           --collect "XPlat Code Coverage;Format=opencover"
           --logger "trx;LogFilePrefix=${{ matrix.os }}"
           --results-directory artifacts
@@ -225,13 +231,16 @@ jobs:
 
       - name: Publish self-contained build (win-x64)
         if: matrix.os == 'windows-latest'
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: pwsh
         run: >
           dotnet publish
           src/DemaConsulting.SysML2Workbench.Desktop/DemaConsulting.SysML2Workbench.Desktop.csproj
           --configuration Release
           --runtime win-x64
           --self-contained true
-          --property:Version=${{ inputs.version }}
+          --property:Version=$env:VERSION
           --property:PublishSingleFile=true
           --output publish/win-x64
 
@@ -243,13 +252,17 @@ jobs:
 
       - name: Zip published output (win-x64)
         if: matrix.os == 'windows-latest'
+        env:
+          VERSION: ${{ inputs.version }}
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
-          Compress-Archive -Path publish/win-x64/* -DestinationPath "package/SysML2Workbench-${{ inputs.version }}-win-x64.zip"
+          Compress-Archive -Path publish/win-x64/* -DestinationPath "package/SysML2Workbench-${env:VERSION}-win-x64.zip"
 
       - name: Compute MSI version
         if: matrix.os == 'windows-latest'
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: |
           # MSI ProductVersion only supports three numeric fields (major.minor.build, each
@@ -258,36 +271,43 @@ jobs:
           # is what makes this safe: it always replaces whatever version is installed -
           # older, same, or newer - so two builds truncating to the same MSI version (e.g.
           # a prerelease and its eventual stable release) is not a problem.
-          MSI_VERSION=$(echo "${{ inputs.version }}" | cut -d'-' -f1)
+          MSI_VERSION=$(echo "$VERSION" | cut -d'-' -f1)
           echo "MSI_VERSION=${MSI_VERSION}" >> "$GITHUB_ENV"
           echo "Computed MSI version: ${MSI_VERSION}"
 
       - name: Build MSI installer
         if: matrix.os == 'windows-latest'
+        # MSI_VERSION is already in this step's environment (written to GITHUB_ENV above).
+        shell: pwsh
         run: >
           dotnet build
           src/DemaConsulting.SysML2Workbench.Installer/DemaConsulting.SysML2Workbench.Installer.wixproj
           --configuration Release
-          --property:Version=${{ env.MSI_VERSION }}
+          --property:Version=$env:MSI_VERSION
           --property:SysML2WorkbenchPublishDir=${{ github.workspace }}/publish/win-x64/
 
       - name: Copy MSI to package directory
         if: matrix.os == 'windows-latest'
+        env:
+          VERSION: ${{ inputs.version }}
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
           Copy-Item "src/DemaConsulting.SysML2Workbench.Installer/bin/x64/Release/*.msi" `
-            "package/SysML2Workbench-${{ inputs.version }}-win-x64.msi"
+            "package/SysML2Workbench-${env:VERSION}-win-x64.msi"
 
       - name: Publish self-contained build (linux-x64)
         if: matrix.os == 'ubuntu-latest'
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: >
           dotnet publish
           src/DemaConsulting.SysML2Workbench.Desktop/DemaConsulting.SysML2Workbench.Desktop.csproj
           --configuration Release
           --runtime linux-x64
           --self-contained true
-          --property:Version=${{ inputs.version }}
+          --property:Version="$VERSION"
           --property:PublishSingleFile=true
           --output publish/linux-x64
 
@@ -298,32 +318,40 @@ jobs:
 
       - name: Zip published output (linux-x64)
         if: matrix.os == 'ubuntu-latest'
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: |
           mkdir -p package
-          (cd publish/linux-x64 && zip -r "../../package/SysML2Workbench-${{ inputs.version }}-linux-x64.zip" .)
+          (cd publish/linux-x64 && zip -r "../../package/SysML2Workbench-${VERSION}-linux-x64.zip" .)
 
       - name: Publish self-contained build (osx-x64)
         if: matrix.os == 'macos-latest'
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: >
           dotnet publish
           src/DemaConsulting.SysML2Workbench.Desktop/DemaConsulting.SysML2Workbench.Desktop.csproj
           --configuration Release
           --runtime osx-x64
           --self-contained true
-          --property:Version=${{ inputs.version }}
+          --property:Version="$VERSION"
           --property:PublishSingleFile=true
           --output publish/osx-x64
 
       - name: Publish self-contained build (osx-arm64)
         if: matrix.os == 'macos-latest'
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: >
           dotnet publish
           src/DemaConsulting.SysML2Workbench.Desktop/DemaConsulting.SysML2Workbench.Desktop.csproj
           --configuration Release
           --runtime osx-arm64
           --self-contained true
-          --property:Version=${{ inputs.version }}
+          --property:Version="$VERSION"
           --property:PublishSingleFile=true
           --output publish/osx-arm64
 
@@ -336,11 +364,13 @@ jobs:
 
       - name: Zip published output (osx-x64, osx-arm64)
         if: matrix.os == 'macos-latest'
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: |
           mkdir -p package
-          (cd publish/osx-x64 && zip -r "../../package/SysML2Workbench-${{ inputs.version }}-osx-x64.zip" .)
-          (cd publish/osx-arm64 && zip -r "../../package/SysML2Workbench-${{ inputs.version }}-osx-arm64.zip" .)
+          (cd publish/osx-x64 && zip -r "../../package/SysML2Workbench-${VERSION}-osx-x64.zip" .)
+          (cd publish/osx-arm64 && zip -r "../../package/SysML2Workbench-${VERSION}-osx-arm64.zip" .)
 
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
@@ -441,20 +471,26 @@ jobs:
           dotnet restore
 
       - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: pwsh
         run: >
           dotnet build
           --no-restore
           --configuration Release
-          --property:Version=${{ inputs.version }}
+          --property:Version=$env:VERSION
 
       - name: Publish self-contained build (win-x64)
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: pwsh
         run: >
           dotnet publish
           src/DemaConsulting.SysML2Workbench.Desktop/DemaConsulting.SysML2Workbench.Desktop.csproj
           --configuration Release
           --runtime win-x64
           --self-contained true
-          --property:Version=${{ inputs.version }}
+          --property:Version=$env:VERSION
           --property:PublishSingleFile=true
           --output publish/win-x64
 
@@ -470,12 +506,13 @@ jobs:
         env:
           SYSML2WORKBENCH_APP_PATH: ${{ github.workspace }}\publish\win-x64\DemaConsulting.SysML2Workbench.Desktop.exe
           SYSML2WORKBENCH_ARTIFACTS_DIR: ${{ github.workspace }}\artifacts
+          VERSION: ${{ inputs.version }}
         run: >
           ./run-under-appium.ps1 --
           dotnet test
           test/DemaConsulting.SysML2Workbench.IntegrationTests/DemaConsulting.SysML2Workbench.IntegrationTests.csproj
           --configuration Release
-          --property:Version=${{ inputs.version }}
+          --property:Version=$env:VERSION
           --logger "trx;LogFilePrefix=appium-windows"
           --results-directory artifacts
 
@@ -537,11 +574,14 @@ jobs:
       # Downstream projects: Add any additional analysis steps here.
 
       - name: Build
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: >
           dotnet build
           --no-restore
           --configuration Release
-          --property:Version=${{ inputs.version }}
+          --property:Version="$VERSION"
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4.39.5
@@ -663,10 +703,11 @@ jobs:
       - name: Generate Build Notes with BuildMark
         shell: bash
         env:
+          VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >
           dotnet buildmark
-          --build-version ${{ inputs.version }}
+          --build-version "$VERSION"
           --report docs/build_notes/generated/build_notes.md
           --depth 1
 
@@ -691,11 +732,13 @@ jobs:
           cat docs/build_notes/generated/versions.md
 
       - name: Generate Build Notes HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/build_notes/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/build_notes/generated/build_notes.html
 
@@ -756,12 +799,13 @@ jobs:
       - name: Generate SonarCloud Quality Report
         shell: bash
         env:
+          BRANCH: ${{ github.ref_name }}
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
           dotnet sonarmark
           --server https://sonarcloud.io
           --project-key demaconsulting_SysML2Workbench
-          --branch ${{ github.ref_name }}
+          --branch "$BRANCH"
           --token "$SONAR_TOKEN"
           --report docs/code_quality/generated/sonar-quality.md
           --depth 1
@@ -773,11 +817,13 @@ jobs:
           cat docs/code_quality/generated/sonar-quality.md
 
       - name: Generate Code Quality HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/code_quality/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/code_quality/generated/quality.html
 
@@ -834,11 +880,13 @@ jobs:
           cat docs/code_review_report/generated/report.md
 
       - name: Generate Review Plan HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/code_review_plan/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/code_review_plan/generated/plan.html
 
@@ -850,11 +898,13 @@ jobs:
           "docs/generated/SysML2Workbench Code Review Plan.pdf"
 
       - name: Generate Review Report HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/code_review_report/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/code_review_report/generated/report.html
 
@@ -896,11 +946,13 @@ jobs:
           'docs/sysml2/views/design-views.sysml'
 
       - name: Generate Design HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/design/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/design/generated/design.html
 
@@ -927,11 +979,13 @@ jobs:
         run: mkdir -p docs/verification/generated
 
       - name: Generate Verification HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/verification/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/verification/generated/verification.html
 
@@ -958,11 +1012,13 @@ jobs:
         run: mkdir -p docs/user_guide/generated
 
       - name: Generate User Guide HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/user_guide/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/user_guide/generated/user_guide.html
 
@@ -1022,11 +1078,13 @@ jobs:
           --enforce
 
       - name: Generate Requirements HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/requirements_doc/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/requirements_doc/generated/requirements.html
 
@@ -1038,11 +1096,13 @@ jobs:
           "docs/generated/SysML2Workbench Requirements Document.pdf"
 
       - name: Generate Trace Matrix HTML with Pandoc
+        env:
+          VERSION: ${{ inputs.version }}
         shell: bash
         run: >
           dotnet pandoc
           --defaults docs/requirements_report/definition.yaml
-          --metadata version="${{ inputs.version }}"
+          --metadata version="$VERSION"
           --metadata date="$(date +'%Y-%m-%d')"
           --output docs/requirements_report/generated/trace_matrix.html
 
