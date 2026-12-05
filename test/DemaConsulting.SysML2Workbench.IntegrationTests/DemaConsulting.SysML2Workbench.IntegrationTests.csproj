@@ -17,7 +17,9 @@
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
     <!-- coverlet.MTP is referenced only so this project accepts the coverlet option that the solution-wide
          dotnet test run passes to every test project; the Appium tests drive the published application out of
-         process, so they add no coverage -->
+         process, so they add no coverage. The headless runs filter every test of this project out, so
+         Properties/launchSettings.json passes "ignore-exit-code 8" (zero tests ran) to this project only; the
+         Appium runs drop it with the no-launch-profile-arguments option of dotnet test. -->
     <PackageReference Include="coverlet.MTP" Version="10.1.1">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

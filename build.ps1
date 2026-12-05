@@ -106,11 +106,11 @@ if (Test-Path global.json) {
 # [PROJECT-SPECIFIC] Extra 'dotnet test' arguments appended to every headless test run, one list per test platform
 # (only the list for the detected platform is used). They keep the Appium tests (which need a running Appium server
 # and the published app) out of every headless run; -IntegrationTest runs that tier. See docs/design/introduction.md
-# for the full test strategy. Empty by default. On Microsoft.Testing.Platform a test project whose tests the filter all
-# excludes (IntegrationTests) reports exit code 8 ("zero tests ran"); --ignore-exit-code 8 keeps a run of that project
-# alone (-Changed / -Project) passing, as VSTest did, while failures still fail the run.
+# for the full test strategy. Empty by default. The filter leaves IntegrationTests with no test to run, which
+# Microsoft.Testing.Platform reports as exit code 8 ("zero tests ran"); only that project tolerates it, through the
+# "--ignore-exit-code 8" in its Properties/launchSettings.json, so a zero-test run of any other project still fails.
 $TestArgsVSTest = @('--filter', 'Category!=Integration')
-$TestArgsTestingPlatform = @('--filter-not-trait', 'Category=Integration', '--ignore-exit-code', '8')   # xUnit v3 on Microsoft.Testing.Platform
+$TestArgsTestingPlatform = @('--filter-not-trait', 'Category=Integration')   # xUnit v3 on Microsoft.Testing.Platform
 
 function Invoke-DotnetTest {
     # Runs the tests of one project, or of the whole solution when no path is given, against the existing build
@@ -355,7 +355,9 @@ if ($IntegrationTest) {
                     Write-Host "Running Appium IntegrationTests..."
                     $env:SYSML2WORKBENCH_APP_PATH = Join-Path (Get-Location) "publish/$rid/$exeName"
                     $env:SYSML2WORKBENCH_ARTIFACTS_DIR = Join-Path (Get-Location) "artifacts"
-                    ./run-under-appium.ps1 -- dotnet test --project test/DemaConsulting.SysML2Workbench.IntegrationTests/DemaConsulting.SysML2Workbench.IntegrationTests.csproj --configuration Release @PropertyArgs --report-trx --report-trx-filename "appium-integration_{asm}_{tfm}_{arch}.trx" --results-directory artifacts/tests
+                    # --no-launch-profile-arguments drops the zero-test tolerance of the launch profile: here the tests
+                    # must run
+                    ./run-under-appium.ps1 -- dotnet test --project test/DemaConsulting.SysML2Workbench.IntegrationTests/DemaConsulting.SysML2Workbench.IntegrationTests.csproj --configuration Release @PropertyArgs --no-launch-profile-arguments --report-trx --report-trx-filename "appium-integration_{asm}_{tfm}_{arch}.trx" --results-directory artifacts/tests
                     if ($LASTEXITCODE -ne 0) { $buildError = $true }
                     Remove-Item Env:\SYSML2WORKBENCH_APP_PATH -ErrorAction SilentlyContinue
                     Remove-Item Env:\SYSML2WORKBENCH_ARTIFACTS_DIR -ErrorAction SilentlyContinue

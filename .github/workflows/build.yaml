@@ -194,6 +194,9 @@ jobs:
         # IntegrationTests' Appium-driven tests are excluded here (Category=Integration trait) because no Appium
         # server is running in this cross-platform matrix job; they run for real only in the dedicated
         # appium-windows-integration-tests job below, on windows-latest, where an Appium server is started.
+        # The filter leaves IntegrationTests with no test to run (exit code 8, "zero tests ran"); only that
+        # project tolerates it, through "--ignore-exit-code 8" in its Properties/launchSettings.json, so a
+        # zero-test run of any other test project still fails this step.
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
@@ -503,6 +506,8 @@ jobs:
       # instead of duplicating the start/poll/stop logic here.
       # Downstream projects: Add any additional Appium setup or test steps here.
 
+      # --no-launch-profile-arguments drops the zero-test tolerance that IntegrationTests' launch profile gives the
+      # filtered matrix run: here the tests must run.
       - name: Run Appium IntegrationTests
         shell: pwsh
         env:
@@ -515,6 +520,7 @@ jobs:
           --project test/DemaConsulting.SysML2Workbench.IntegrationTests/DemaConsulting.SysML2Workbench.IntegrationTests.csproj
           --configuration Release
           --property:Version=$env:VERSION
+          --no-launch-profile-arguments
           --report-trx
           --report-trx-filename "appium-windows_{asm}_{tfm}_{arch}.trx"
           --results-directory artifacts
