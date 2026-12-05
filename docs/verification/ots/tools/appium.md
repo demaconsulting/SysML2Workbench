@@ -13,7 +13,7 @@ job (and locally via `build.ps1 -IntegrationTest`/`run-under-appium.ps1`,
 which is cross-platform but only validated on Windows), where an Appium
 server and the NovaWindows driver are actually running; elsewhere (the
 cross-platform `build` job's `Test` step and `build.ps1 -All`) they are
-excluded via `--filter "Category!=Integration"`, since no Appium/AT-SPI
+excluded via `--filter-not-trait "Category=Integration"`, since no Appium/AT-SPI
 server is started in those runs.
 
 Every test class derives from `AppiumTestBase`, which gives each individual `[Fact]` its own dedicated

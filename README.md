@@ -86,7 +86,7 @@ Each script requires a scope: with no arguments it prints its usage and exits 1,
 `-Help` prints the usage and exits 0. `-Changed` and `-Project` (build) or `-Check`
 (lint and fix) focus a run, and `-DryRun` prints the selection without running anything.
 `build.ps1 -All` and CI's cross-platform build
-job both run `dotnet test --filter "Category!=Integration"`, so
+job both run `dotnet test --filter-not-trait "Category=Integration"`, so
 `test/DemaConsulting.SysML2Workbench.IntegrationTests`' Appium-driven tests
 are excluded from that default test run. That tier runs for real in CI's
 dedicated `appium-windows-integration-tests` job (`windows-latest`), and can

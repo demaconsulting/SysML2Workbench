@@ -7,7 +7,8 @@ whose results SonarMark reports.
 
 ### Features Used
 
-- **Begin step**: configures the build to collect analyzer results and the OpenCover coverage files.
+- **Begin step**: configures the build to collect analyzer results and the OpenCover coverage files
+  (`coverage.opencover.*.xml`, written by `coverlet.MTP` during the tests).
 - **End step**: uploads the analysis to SonarCloud and writes a `report-task.txt` file that names the submitted analysis
   task.
 

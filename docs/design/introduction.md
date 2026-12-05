@@ -139,8 +139,11 @@ runner today, so only Windows is validated in CI - see
 `docs/design/ots/tools/appium.md` for the integration pattern. `build.ps1 -All`
 and the cross-platform `build` job's `Test` step both exclude
 `IntegrationTests`' tests carrying the `Integration` trait via
-`--filter "Category!=Integration"`, so adding `IntegrationTests` to
-`SysML2Workbench.slnx` does not break those runs. `build.ps1 -IntegrationTest`
+`--filter-not-trait "Category=Integration"`, so adding `IntegrationTests` to
+`SysML2Workbench.slnx` does not break those runs. The filter leaves `IntegrationTests` with no test to run, which
+Microsoft.Testing.Platform reports as exit code 8; only that project tolerates it, through
+`--ignore-exit-code 8` in its `Properties/launchSettings.json`, and the Appium runs pass
+`--no-launch-profile-arguments` so that the tolerance does not apply there. `build.ps1 -IntegrationTest`
 provides a cross-platform (Windows/macOS/Linux) local equivalent of CI's
 `appium-windows-integration-tests` job, running this tier for real on demand
 outside CI via `run-under-appium.ps1`, which owns the Appium/AT-SPI server's

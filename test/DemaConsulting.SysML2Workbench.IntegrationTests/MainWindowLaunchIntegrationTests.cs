@@ -7,7 +7,7 @@ namespace DemaConsulting.SysML2Workbench.IntegrationTests;
 ///     main window launches correctly, through a dedicated per-test <see cref="AppFixture" /> session (see
 ///     <see cref="AppiumTestBase" />). Marked <c>[Trait("Category", "Integration")]</c> so
 ///     <c>.github/workflows/build.yaml</c>'s cross-platform <c>build</c> job (which has no Appium server
-///     running) can exclude this tier via <c>--filter "Category!=Integration"</c>, while the dedicated
+///     running) can exclude this tier via <c>--filter-not-trait "Category=Integration"</c>, while the dedicated
 ///     <c>appium-windows-integration-tests</c> job (and a developer running <c>build.ps1 -IntegrationTest</c>
 ///     locally on any OS) runs it for real.
 /// </summary>

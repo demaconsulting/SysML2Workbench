@@ -30,3 +30,15 @@ updates:
       nuget-dependencies:
         patterns:
           - "*"
+    ignore:
+      # xunit.v3 4.x (and xunit.v3.mtp-v2 4.x) are held back: xunit.v3 4.x changes the extensibility
+      # API, and the latest Avalonia.Headless.XUnit (built against xunit.v3 3.x) fails test discovery
+      # against it, so the headless UiTests and OTS tests cannot run. The test projects use
+      # xunit.v3.mtp-v2 (xunit.v3 3.x on Microsoft.Testing.Platform v2, which coverlet.MTP needs).
+      # Remove these rules once Avalonia.Headless.XUnit supports xunit.v3 4.x.
+      - dependency-name: "xunit.v3"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "xunit.v3.mtp-v2"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "xunit.runner.visualstudio"
+        update-types: ["version-update:semver-major"]

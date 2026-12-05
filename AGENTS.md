@@ -17,7 +17,8 @@
   self-contained zips and a Windows MSI)
 - **dotnet**: `net10.0`; self-contained publishes (`win-x64`, `linux-x64`, `osx-x64`, `osx-arm64`), so users need no
   .NET runtime
-- **tests**: `xUnit v3` on VSTest (no `global.json`); `*.Tests` (unit), `*.UiTests` (Avalonia.Headless),
+- **tests**: `xUnit v3` (`xunit.v3.mtp-v2` 3.x) on `Microsoft.Testing.Platform` (selected in `global.json`) with
+  `coverlet.MTP`; `*.Tests` (unit), `*.UiTests` (Avalonia.Headless),
   `*.IntegrationTests` (Appium, opt-in) and `OtsSoftwareTests`; one `{Unit}Tests.cs` per unit
 - **naming**: `SysML2Workbench-{Subsystem}-{Unit}-{Feature}` (OTS: `{Ots}-{Feature}`); tests
   `{Scenario}_{ExpectedBehavior}` or `{Method}_{Scenario}_{Result}`

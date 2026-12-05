@@ -3,9 +3,10 @@
 SysML2Workbench is a cross-platform Avalonia desktop application built on .NET
 and the DemaConsulting.SysML2Tools and DemaConsulting.Rendering NuGet packages.
 
-The exact pinned SDK version is not finalized yet, so use the repository's declared
-version when a `global.json` is added. Until then, use a current stable .NET SDK
-that is compatible with the referenced Avalonia version and this solution.
+The exact pinned SDK version is not finalized yet. The repository's `global.json` selects
+Microsoft.Testing.Platform as the `dotnet test` runner but pins no SDK version, so use a current
+stable .NET SDK (10 or later, which runs `dotnet test` on Microsoft.Testing.Platform) that is
+compatible with the referenced Avalonia version and this solution.
 
 ## Baseline Tools
 
