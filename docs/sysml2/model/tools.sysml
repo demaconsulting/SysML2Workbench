@@ -176,7 +176,7 @@ package OtsTools {
     }
 
     part def xUnit {
-        doc /* OTS tool: xunit.v3 and xunit.runner.visualstudio (with Avalonia.Headless.XUnit), unit-testing framework. */
+        doc /* OTS tool: xunit.v3.mtp-v2 and xunit.runner.visualstudio (with Avalonia.Headless.XUnit), unit-testing framework on Microsoft.Testing.Platform. */
 
         metadata info : SoftwareInfo {
             designFiles = ("docs/design/ots/tools/xunit.md");

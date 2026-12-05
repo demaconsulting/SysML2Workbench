@@ -177,7 +177,7 @@ jobs:
           /o:"demaconsulting"
           /d:sonar.token="${{ secrets.SONAR_TOKEN }}"
           /d:sonar.host.url="https://sonarcloud.io"
-          /d:sonar.cs.opencover.reportsPaths=**/*.opencover.xml
+          /d:sonar.cs.opencover.reportsPaths=**/coverage.opencover.*.xml
           /d:sonar.scanner.scanAll=false
 
       - name: Build
@@ -191,7 +191,7 @@ jobs:
           --property:Version="$VERSION"
 
       - name: Test
-        # IntegrationTests' Appium-driven tests are excluded here (Category!=Integration) because no Appium
+        # IntegrationTests' Appium-driven tests are excluded here (Category=Integration trait) because no Appium
         # server is running in this cross-platform matrix job; they run for real only in the dedicated
         # appium-windows-integration-tests job below, on windows-latest, where an Appium server is started.
         env:
@@ -202,10 +202,12 @@ jobs:
           --no-build
           --configuration Release
           --property:Version="$VERSION"
-          --collect "XPlat Code Coverage;Format=opencover"
-          --logger "trx;LogFilePrefix=${{ matrix.os }}"
+          --coverlet
+          --coverlet-output-format opencover
+          --report-trx
+          --report-trx-filename "${{ matrix.os }}_{asm}_{tfm}_{arch}.trx"
           --results-directory artifacts
-          --filter "Category!=Integration"
+          --filter-not-trait "Category=Integration"
 
       - name: End Sonar Scanner
         env:
@@ -510,10 +512,11 @@ jobs:
         run: >
           ./run-under-appium.ps1 --
           dotnet test
-          test/DemaConsulting.SysML2Workbench.IntegrationTests/DemaConsulting.SysML2Workbench.IntegrationTests.csproj
+          --project test/DemaConsulting.SysML2Workbench.IntegrationTests/DemaConsulting.SysML2Workbench.IntegrationTests.csproj
           --configuration Release
           --property:Version=$env:VERSION
-          --logger "trx;LogFilePrefix=appium-windows"
+          --report-trx
+          --report-trx-filename "appium-windows_{asm}_{tfm}_{arch}.trx"
           --results-directory artifacts
 
       # === UPLOAD ARTIFACTS ===
