@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="SkiaSharp" Version="4.158.0" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
     <!-- xunit.v3.mtp-v2 is xunit.v3 running on Microsoft.Testing.Platform v2 (selected in global.json), which
          coverlet.MTP needs. The test projects stay on xUnit v3 3.x because Avalonia.Headless.XUnit, used by the
          headless UI and OTS tests, is built against it (see .github/dependabot.yml). -->
@@ -24,7 +24,7 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Appium.WebDriver" Version="9.0.0" />
+    <PackageReference Include="Appium.WebDriver" Version="9.1.0" />
   </ItemGroup>
 
   <ItemGroup>
