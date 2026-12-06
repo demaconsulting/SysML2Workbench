@@ -145,7 +145,14 @@ public sealed class AppFixture : IDisposable
     ///     Creates the fully implemented, CI-validated Windows session: Appium's NovaWindows driver (the
     ///     maintained successor to the deprecated WinAppDriver) pointed at the published Desktop executable.
     /// </summary>
-    private static WindowsDriver CreateWindowsDriver(string startupArguments)
+    /// <remarks>
+    ///     The session is created through Appium.WebDriver's <see cref="WincoreDriver" /> client type, which
+    ///     replaced the now-obsolete <c>WindowsDriver</c> (deprecated in Appium.WebDriver 9.1.0 because the
+    ///     legacy Appium Windows driver is unsupported since Appium 4). <see cref="WincoreDriver" /> only
+    ///     defaults <c>automationName</c> to <c>Wincore</c> when none is set, so the explicit
+    ///     <c>NovaWindows</c> automation name below still selects the NovaWindows driver on the server.
+    /// </remarks>
+    private static WincoreDriver CreateWindowsDriver(string startupArguments)
     {
         var options = new AppiumOptions
         {
@@ -155,7 +162,7 @@ public sealed class AppFixture : IDisposable
         };
         ApplyStartupArguments(options, startupArguments);
 
-        return new WindowsDriver(ServerUri, options);
+        return new WincoreDriver(ServerUri, options);
     }
 
     /// <summary>

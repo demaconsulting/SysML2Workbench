@@ -20,10 +20,13 @@ drive the same application on all three desktop platforms through a common
 
 ### Features Used
 
-- **`Appium.WebDriver`'s `WindowsDriver`/`MacDriver`** — connect to a local
+- **`Appium.WebDriver`'s `WincoreDriver`/`MacDriver`** — connect to a local
   Appium server running the NovaWindows driver (the maintained successor to
   the deprecated WinAppDriver) or the Mac2 driver, and launch the published
-  Desktop executable as the driven application. Linux has no dedicated
+  Desktop executable as the driven application. `WincoreDriver` is the
+  client's supported Windows session type since `Appium.WebDriver` 9.1.0,
+  which made the older `WindowsDriver` obsolete; it keeps the explicitly
+  requested `NovaWindows` automation name rather than its `Wincore` default. Linux has no dedicated
   first-party Appium .NET client type (KDE's `selenium-webdriver-at-spi` is
   not one of Appium's officially-known platforms), so `AppFixture` defines a
   minimal `LinuxDriver : AppiumDriver` subclass purely to reach an
@@ -119,7 +122,7 @@ by local macOS runs supports the pinned major version, so the same pin applies t
 ### Troubleshooting: "Failed to locate window of the app." on Windows
 
 If every NovaWindows test in `IntegrationTests` fails identically with
-`WindowsDriver` throwing `UnknownError: Failed to locate window of the app.`
+`WincoreDriver` throwing `UnknownError: Failed to locate window of the app.`
 (surfaced via NovaWindowsDriver's `changeRootElement`), enable the Appium
 server's own log output and look for an underlying error such as:
 
