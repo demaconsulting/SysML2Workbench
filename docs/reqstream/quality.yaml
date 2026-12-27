@@ -59,16 +59,27 @@ sections:
           - 'ReviewMark-Lint'
 
       - id: 'SysML2Workbench-Quality-DocumentationGeneration'
-        title: 'The repository shall rely on Pandoc, CanvasNet, and WeasyPrint to generate the HTML and PDF documents.'
+        title: 'The repository shall rely on PrintMark and CanvasNet to generate its PDF documents and its README hero image.'
         tags: [quality]
         justification: |
-          Document generation depends on Pandoc's conversion, CanvasNet's diagram
-          filter, and WeasyPrint's PDF rendering. This grouping requirement links those
-          OTS requirements to the quality root.
+          Document generation depends on PrintMark's compilation of the Markdown to PDF
+          and CanvasNet's rendering of the README hero image. This grouping requirement
+          links those OTS requirements to the quality root.
         children:
-          - 'Pandoc-HtmlConversion'
-          - 'CanvasNet-PandocFilter'
-          - 'WeasyPrint-PdfConversion'
+          - 'PrintMark-PdfCompilation'
+          - 'CanvasNet-Render'
+
+      - id: 'SysML2Workbench-Quality-PackageSbom'
+        title: 'The MSI installer and the zip distributions shall ship with accurate CycloneDX and SPDX SBOMs that meet the NTIA minimum elements.'
+        tags: [quality]
+        justification: |
+          Consumers inventory the components of a release from its SBOMs, so the SBOMs must
+          describe every component that a distribution installs. SbomMark writes the SBOMs
+          and checks and reports them in CI. This grouping requirement links the SbomMark OTS
+          requirement to the quality root so it participates in orphan detection without being
+          falsely reported as disconnected from SysML2Workbench functionality.
+        children:
+          - 'SbomMark-ReleaseSboms'
 
       - id: 'SysML2Workbench-Quality-RequirementsTraceability'
         title: 'The repository shall rely on ReqStream and FileAssert to trace requirements to evidence and check the generated outputs.'

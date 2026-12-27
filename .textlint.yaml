@@ -55,6 +55,7 @@ words:
   - Blockquotes
   - bursty
   - communitytoolkit
+  - cyclonedx
   - dcterms
   - Dema
   - DEMA
@@ -67,6 +68,7 @@ words:
   - dockables
   - Dockables
   - doctitle
+  - fileshare
   - docversion
   - Hmmssfff
   - lintmark
@@ -75,12 +77,16 @@ words:
   - MVVM
   - ncipollo
   - nestings
+  - newpage
   - netstandard
   - NOSONAR
   - novawindows
+  - nullglob
   - ordinally
   - pagetitle
+  - pdfa
   - pasteable
+  - printmark
   - renderable
   - reparsed
   - reparses
@@ -89,6 +95,8 @@ words:
   - retargets
   - Retargets
   - sarif
+  - sboms
+  - sbommark
   - Sensmetry
   - shopt
   - slnx
@@ -108,6 +116,7 @@ words:
   - Unwatching
   - unwatching
   - venv
+  - Visio
   - winapi
   - wincore
   - Winlogon

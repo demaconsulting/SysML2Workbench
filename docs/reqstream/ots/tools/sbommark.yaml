@@ -1,0 +1,34 @@
+---
+# SbomMark OTS tool requirements
+#
+# Requirements for the SbomMark tool that writes the software bills of materials (SBOMs) of the MSI installer and of
+# the zip distributions.
+
+sections:
+  - title: 'OTS Software Requirements'
+    sections:
+      - title: 'SbomMark Requirements'
+        requirements:
+          - id: 'SbomMark-ReleaseSboms'
+            title: 'SbomMark shall write CycloneDX and SPDX SBOMs of the MSI installer and of each zip distribution, check them against a conformance profile, and report the dependencies they record.'
+            justification: |
+              DemaConsulting.SbomMark.MSBuild runs after the WiX build and writes a CycloneDX 1.6 and an SPDX 2.3 SBOM next to
+              the MSI installer: it hashes the files from the administrative image of the installer, which is what the
+              installer installs, and reads the restore graph of the published application, so the SBOMs list the packages
+              that the self-contained app bundles, not only its direct references. 'sbommark generate --folder' writes the
+              same two SBOMs of each zip distribution from its published folder. The DemaConsulting.SbomMark.Tool command
+              'sbommark' checks every SBOM against the NTIA 2021 conformance profile and writes the dependency report for the
+              Build Notes. The tool's self-validation covers SBOM generation in both formats, conformance checking, and the
+              dependency report; FileAssert checks that the build wrote one SBOM of each format next to the installer and for
+              every zip, and that the Build Notes report lists the shipped and the build-time components.
+            tags: [ots]
+            tests:
+              - 'SbomMarkTool_GenerateBothFormats'
+              - 'SbomMarkTool_CheckPassesCleanDocument'
+              - 'SbomMarkTool_ReportDependencies'
+              - 'SbomMark_InstallerSboms'
+              - 'SbomMark_ZipSboms_WinX64'
+              - 'SbomMark_ZipSboms_LinuxX64'
+              - 'SbomMark_ZipSboms_OsxX64'
+              - 'SbomMark_ZipSboms_OsxArm64'
+              - 'SbomMark_ReportBuildDependencies'

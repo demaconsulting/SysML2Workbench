@@ -1,0 +1,76 @@
+---
+# SysML2Workbench Software Design Document, built by PrintMark
+printmark: 1
+language: en-US
+theme: [../theme/dema.theme.yaml]
+resource-path: [generated, ../images]
+heading-numbers: {enabled: true, depth: 3}
+pdfa: a3u
+parts:
+  - {id: cover, kind: cover, template: cover}
+  - {id: contents, kind: toc, title: Contents, depth: 3, start: next}
+  - id: design
+    start: next
+    files:
+      - title.txt
+      - introduction.md
+      - sysml2-workbench.md
+      - sysml2-workbench/workspace-subsystem.md
+      - sysml2-workbench/workspace-subsystem/workspace-source-set.md
+      - sysml2-workbench/workspace-subsystem/workspace-model.md
+      - sysml2-workbench/workspace-subsystem/file-watcher.md
+      - sysml2-workbench/workspace-subsystem/diagnostics-aggregator.md
+      - sysml2-workbench/view-catalog-subsystem.md
+      - sysml2-workbench/view-catalog-subsystem/view-catalog-presenter.md
+      - sysml2-workbench/view-builder-subsystem.md
+      - sysml2-workbench/view-builder-subsystem/view-definition-model.md
+      - sysml2-workbench/view-builder-subsystem/sysml-snippet-generator.md
+      - sysml2-workbench/layout-rendering-subsystem.md
+      - sysml2-workbench/layout-rendering-subsystem/layout-invoker.md
+      - sysml2-workbench/layout-rendering-subsystem/svg-canvas-host.md
+      - sysml2-workbench/diagnostics-panel-subsystem.md
+      - sysml2-workbench/diagnostics-panel-subsystem/diagnostics-list-view.md
+      - sysml2-workbench/logging-subsystem.md
+      - sysml2-workbench/logging-subsystem/rolling-file-logger.md
+      - sysml2-workbench/element-picker-subsystem.md
+      - sysml2-workbench/element-picker-subsystem/element-filter.md
+      - sysml2-workbench/element-picker-subsystem/element-picker.md
+      - sysml2-workbench/app-shell-subsystem.md
+      - sysml2-workbench/app-shell-subsystem/main-window-shell.md
+      - sysml2-workbench/app-shell-subsystem/workspace-panel.md
+      - sysml2-workbench/app-shell-subsystem/about-dialog.md
+      - sysml2-workbench/app-shell-subsystem/view-builder-dialog.md
+      - sysml2-workbench/app-shell-subsystem/query-dialog.md
+      - sysml2-workbench/app-shell-subsystem/main-window.md
+      - sysml2-workbench/app-shell-subsystem/predefined-views-panel.md
+      - sysml2-workbench/app-shell-subsystem/diagnostics-panel.md
+      - sysml2-workbench/app-shell-subsystem/diagram-document.md
+      - sysml2-workbench/app-shell-subsystem/source-text-document.md
+      - sysml2-workbench/app-shell-subsystem/clipboard-service.md
+      - sysml2-workbench/app-shell-subsystem/application-host.md
+      - ots.md
+      - ots/avalonia.md
+      - ots/avaloniaedit.md
+      - ots/communitytoolkit-mvvm.md
+      - ots/dock.md
+      - ots/material-icons.md
+      - ots/rendering.md
+      - ots/svg-skia.md
+      - ots/sysml2-tools.md
+      - ots/tools/appium.md
+      - ots/tools/buildmark.md
+      - ots/tools/canvasnet.md
+      - ots/tools/fileassert.md
+      - ots/tools/lintmark.md
+      - ots/tools/printmark.md
+      - ots/tools/reqstream.md
+      - ots/tools/reviewmark.md
+      - ots/tools/sarifmark.md
+      - ots/tools/sbommark.md
+      - ots/tools/sonarmark.md
+      - ots/tools/sonarscanner.md
+      - ots/tools/sysml2tools.md
+      - ots/tools/textlint.md
+      - ots/tools/versionmark.md
+      - ots/tools/xunit.md
+      - ots/tools/yamllint.md

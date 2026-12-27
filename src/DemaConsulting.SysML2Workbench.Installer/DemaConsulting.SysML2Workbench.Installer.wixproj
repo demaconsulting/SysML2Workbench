@@ -29,12 +29,41 @@
          refused (see https://docs.firegiant.com/wix/schema/wxs/majorupgrade/). This ICE is a
          known false positive for that setting and must be suppressed rather than acted on. -->
     <SuppressIces>ICE61</SuppressIces>
+    <!-- Distributed installer file name: "SysML2Workbench-{version}-win-x64.msi" rather than the default
+         project-name-derived "DemaConsulting.SysML2Workbench.Installer.msi". MsiPackageVersion is the full
+         semantic version (including any pre-release suffix such as "-beta.1") and is used only for the file name
+         and the SBOMs; Version is the numeric ICE24-safe version that Package.wxs puts in the MSI. -->
+    <MsiPackageVersion Condition="'$(MsiPackageVersion)' == ''">$(Version)</MsiPackageVersion>
+    <TargetName>SysML2Workbench-$(MsiPackageVersion)-win-x64</TargetName>
+
+    <!-- SBOM Configuration: SbomMark describes the installer (a WiX project of OutputType Package) after the build. It
+         hashes the files from the administrative image of the .msi, which is what the installer installs; the restore
+         graph of the Desktop project (obj/project.assets.json, written by the win-x64 publish that precedes this
+         build) adds the licenses, suppliers and dependencies of the packages that the app bundles; and the published
+         folder is the fallback payload on a system that cannot make the image. The SBOMs are written next to the
+         .msi, named after it (SysML2Workbench-{version}-win-x64.cdx.json and .spdx.json). The NTIA 2021 profile is
+         the gate that CI applies with 'sbommark check'; CI reports the BSI TR-03183-2 status separately, for
+         information only. The SBOM identity (SPDX documentNamespace and CycloneDX serialNumber) is random for every
+         build, under a namespace base that this project owns. -->
+    <SbomMarkConformance>ntia-2021</SbomMarkConformance>
+    <SbomMarkRandomIdentity>true</SbomMarkRandomIdentity>
+    <SbomMarkNamespaceBaseUri>https://github.com/demaconsulting/SysML2Workbench/sbom</SbomMarkNamespaceBaseUri>
+    <SbomMarkSupplier>Organization: DEMA Consulting</SbomMarkSupplier>
+    <SbomMarkMsiName>SysML2Workbench</SbomMarkMsiName>
+    <SbomMarkMsiVersion>$(MsiPackageVersion)</SbomMarkMsiVersion>
+    <SbomMarkMsiPayloadDirectory>$(SysML2WorkbenchPublishDir)</SbomMarkMsiPayloadDirectory>
+    <SbomMarkMsiAssetsFile>$(MSBuildThisFileDirectory)..\DemaConsulting.SysML2Workbench.Desktop\obj\project.assets.json</SbomMarkMsiAssetsFile>
+    <SbomMarkMsiAssetsRuntimeIdentifier>win-x64</SbomMarkMsiAssetsRuntimeIdentifier>
+    <SbomMarkDecorationFile>$(MSBuildThisFileDirectory)..\DemaConsulting.SysML2Workbench.Desktop\sbom-decoration.yaml</SbomMarkDecorationFile>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- Provides the WixCloseApplication custom action used to prompt the user to close
          a running SysML2 Workbench before the installer replaces its files. -->
     <PackageReference Include="WixToolset.Util.wixext" Version="5.0.2" />
+    <!-- SbomMark writes the CycloneDX 1.6 and SPDX 2.3 SBOMs of the installer next to the .msi (see the SBOM
+         Configuration above); it is a build-time package, so it is never part of the installer. -->
+    <PackageReference Include="DemaConsulting.SbomMark.MSBuild" Version="0.2.0" PrivateAssets="all" />
   </ItemGroup>
 
 </Project>
