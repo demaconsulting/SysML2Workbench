@@ -145,7 +145,7 @@ jobs:
           JOB_ID="build-${OS_SHORT}"
           dotnet versionmark --capture --job-id "${JOB_ID}" \
             --output "artifacts/versionmark-${JOB_ID}.json" -- \
-            dotnet git dotnet-sonarscanner versionmark textlint
+            dotnet git dotnet-sonarscanner versionmark textlint sbommark
           echo "✓ Tool versions captured"
 
       # === CAPTURE OTS SELF-VALIDATION RESULTS ===
@@ -158,6 +158,12 @@ jobs:
           dotnet versionmark
           --validate
           --results artifacts/versionmark-self-validation-${{ matrix.os }}.trx
+
+      - name: Run SbomMark self-validation
+        run: >
+          dotnet sbommark
+          --validate
+          --results artifacts/sbommark-self-validation-${{ matrix.os }}.trx
 
       # === BUILD AND TEST ===
       # This section builds and tests the project.
@@ -255,6 +261,30 @@ jobs:
         run: |
           Get-ChildItem publish/win-x64 -Include *.pdb,*.xml -Recurse | Remove-Item -Force
 
+      # SbomMark describes the published folder that the zip contains: every file is hashed, and the packages that the
+      # single-file app bundles come from the restore graph of the Desktop project, which the publish above wrote for
+      # this runtime. The files are named after the zip they describe.
+      - name: Write SBOMs of the zip (win-x64) with SbomMark
+        if: matrix.os == 'windows-latest'
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          dotnet sbommark generate \
+            --folder publish/win-x64 \
+            --subject-name SysML2Workbench \
+            --subject-version "$VERSION" \
+            --kind application \
+            --supplier "Organization: DEMA Consulting" \
+            --decoration src/DemaConsulting.SysML2Workbench.Desktop/sbom-decoration.yaml \
+            --assets "src/DemaConsulting.SysML2Workbench.Desktop/obj/project.assets.json;tfm=net10.0;rid=win-x64" \
+            --conformance ntia-2021 \
+            --random-identity \
+            --namespace-base https://github.com/demaconsulting/SysML2Workbench/sbom \
+            --output "sbom-zip/win-x64"
+          mkdir -p package
+          cp "sbom-zip/win-x64/SysML2Workbench.${VERSION}.cdx.json" "package/SysML2Workbench-${VERSION}-win-x64.zip.cdx.json"
+          cp "sbom-zip/win-x64/SysML2Workbench.${VERSION}.spdx.json" "package/SysML2Workbench-${VERSION}-win-x64.zip.spdx.json"
       - name: Zip published output (win-x64)
         if: matrix.os == 'windows-latest'
         env:
@@ -282,24 +312,63 @@ jobs:
 
       - name: Build MSI installer
         if: matrix.os == 'windows-latest'
-        # MSI_VERSION is already in this step's environment (written to GITHUB_ENV above).
+        # MSI_VERSION is already in this step's environment (written to GITHUB_ENV above). MsiPackageVersion is the
+        # full version, which names the MSI and its SBOMs (SbomMark.MSBuild writes them next to the MSI).
+        env:
+          VERSION: ${{ inputs.version }}
         shell: pwsh
         run: >
           dotnet build
           src/DemaConsulting.SysML2Workbench.Installer/DemaConsulting.SysML2Workbench.Installer.wixproj
           --configuration Release
           --property:Version=$env:MSI_VERSION
+          --property:MsiPackageVersion=$env:VERSION
           --property:SysML2WorkbenchPublishDir=${{ github.workspace }}/publish/win-x64/
 
-      - name: Copy MSI to package directory
+      # SbomMark (the DemaConsulting.SbomMark.MSBuild package of the WiX project) wrote a CycloneDX 1.6 and an SPDX 2.3
+      # SBOM next to the MSI during the build, from the bytes that the installer installs and the restore graph of the
+      # published app. 'check' evaluates each against the NTIA 2021 minimum elements and fails the build on a finding.
+      - name: Check installer SBOMs with SbomMark
         if: matrix.os == 'windows-latest'
-        env:
-          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          shopt -s nullglob
+          sboms=(src/DemaConsulting.SysML2Workbench.Installer/bin/x64/Release/*.cdx.json src/DemaConsulting.SysML2Workbench.Installer/bin/x64/Release/*.spdx.json)
+          if [ "${#sboms[@]}" -ne 2 ]; then
+            echo "Expected one CycloneDX and one SPDX SBOM, found ${#sboms[@]}"; exit 1
+          fi
+          for sbom in "${sboms[@]}"; do
+            dotnet sbommark check "$sbom" --profile ntia-2021
+          done
+
+      # Informational: BSI TR-03183-2 status of the installer SBOMs; never fails the job.
+      - name: Report BSI TR-03183-2 status of installer SBOMs with SbomMark
+        if: matrix.os == 'windows-latest'
+        shell: bash
+        continue-on-error: true
+        run: |
+          shopt -s nullglob
+          for sbom in src/DemaConsulting.SysML2Workbench.Installer/bin/x64/Release/*.cdx.json src/DemaConsulting.SysML2Workbench.Installer/bin/x64/Release/*.spdx.json; do
+            dotnet sbommark check "$sbom" --profile bsi-tr-03183-2 || true
+          done
+
+      # FileAssert asserts that the build wrote exactly one SBOM of each format next to the installer, and that they
+      # list the packages that the app bundles (OTS evidence for SbomMark).
+      - name: Assert installer SBOMs with FileAssert
+        if: matrix.os == 'windows-latest'
+        run: >
+          dotnet fileassert
+          --results artifacts/fileassert-sbommark.trx
+          sbommark
+
+      - name: Copy MSI and its SBOMs to package directory
+        if: matrix.os == 'windows-latest'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path package | Out-Null
-          Copy-Item "src/DemaConsulting.SysML2Workbench.Installer/bin/x64/Release/*.msi" `
-            "package/SysML2Workbench-${env:VERSION}-win-x64.msi"
+          Copy-Item "src/DemaConsulting.SysML2Workbench.Installer/bin/x64/Release/*.msi" package/
+          Copy-Item "src/DemaConsulting.SysML2Workbench.Installer/bin/x64/Release/*.cdx.json" package/
+          Copy-Item "src/DemaConsulting.SysML2Workbench.Installer/bin/x64/Release/*.spdx.json" package/
 
       - name: Publish self-contained build (linux-x64)
         if: matrix.os == 'ubuntu-latest'
@@ -321,6 +390,30 @@ jobs:
         shell: bash
         run: find publish/linux-x64 -type f \( -name '*.pdb' -o -name '*.xml' \) -delete
 
+      # SbomMark describes the published folder that the zip contains: every file is hashed, and the packages that the
+      # single-file app bundles come from the restore graph of the Desktop project, which the publish above wrote for
+      # this runtime. The files are named after the zip they describe.
+      - name: Write SBOMs of the zip (linux-x64) with SbomMark
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          dotnet sbommark generate \
+            --folder publish/linux-x64 \
+            --subject-name SysML2Workbench \
+            --subject-version "$VERSION" \
+            --kind application \
+            --supplier "Organization: DEMA Consulting" \
+            --decoration src/DemaConsulting.SysML2Workbench.Desktop/sbom-decoration.yaml \
+            --assets "src/DemaConsulting.SysML2Workbench.Desktop/obj/project.assets.json;tfm=net10.0;rid=linux-x64" \
+            --conformance ntia-2021 \
+            --random-identity \
+            --namespace-base https://github.com/demaconsulting/SysML2Workbench/sbom \
+            --output "sbom-zip/linux-x64"
+          mkdir -p package
+          cp "sbom-zip/linux-x64/SysML2Workbench.${VERSION}.cdx.json" "package/SysML2Workbench-${VERSION}-linux-x64.zip.cdx.json"
+          cp "sbom-zip/linux-x64/SysML2Workbench.${VERSION}.spdx.json" "package/SysML2Workbench-${VERSION}-linux-x64.zip.spdx.json"
       - name: Zip published output (linux-x64)
         if: matrix.os == 'ubuntu-latest'
         env:
@@ -345,6 +438,34 @@ jobs:
           --property:PublishSingleFile=true
           --output publish/osx-x64
 
+      - name: Remove debug symbols and docs from published output (osx-x64)
+        if: matrix.os == 'macos-latest'
+        shell: bash
+        run: find publish/osx-x64 -type f \( -name '*.pdb' -o -name '*.xml' \) -delete
+
+      # The restore graph that SbomMark reads (obj/project.assets.json) belongs to the runtime of the latest publish,
+      # so the SBOMs of each macOS runtime are written before the next runtime is published.
+      - name: Write SBOMs of the zip (osx-x64) with SbomMark
+        if: matrix.os == 'macos-latest'
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          dotnet sbommark generate \
+            --folder publish/osx-x64 \
+            --subject-name SysML2Workbench \
+            --subject-version "$VERSION" \
+            --kind application \
+            --supplier "Organization: DEMA Consulting" \
+            --decoration src/DemaConsulting.SysML2Workbench.Desktop/sbom-decoration.yaml \
+            --assets "src/DemaConsulting.SysML2Workbench.Desktop/obj/project.assets.json;tfm=net10.0;rid=osx-x64" \
+            --conformance ntia-2021 \
+            --random-identity \
+            --namespace-base https://github.com/demaconsulting/SysML2Workbench/sbom \
+            --output "sbom-zip/osx-x64"
+          mkdir -p package
+          cp "sbom-zip/osx-x64/SysML2Workbench.${VERSION}.cdx.json" "package/SysML2Workbench-${VERSION}-osx-x64.zip.cdx.json"
+          cp "sbom-zip/osx-x64/SysML2Workbench.${VERSION}.spdx.json" "package/SysML2Workbench-${VERSION}-osx-x64.zip.spdx.json"
       - name: Publish self-contained build (osx-arm64)
         if: matrix.os == 'macos-latest'
         env:
@@ -360,12 +481,34 @@ jobs:
           --property:PublishSingleFile=true
           --output publish/osx-arm64
 
-      - name: Remove debug symbols and docs from published output (osx-x64, osx-arm64)
+      - name: Remove debug symbols and docs from published output (osx-arm64)
         if: matrix.os == 'macos-latest'
         shell: bash
+        run: find publish/osx-arm64 -type f \( -name '*.pdb' -o -name '*.xml' \) -delete
+
+      # The restore graph that SbomMark reads (obj/project.assets.json) belongs to the runtime of the latest publish,
+      # so the SBOMs of each macOS runtime are written before the next runtime is published.
+      - name: Write SBOMs of the zip (osx-arm64) with SbomMark
+        if: matrix.os == 'macos-latest'
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
         run: |
-          find publish/osx-x64 -type f \( -name '*.pdb' -o -name '*.xml' \) -delete
-          find publish/osx-arm64 -type f \( -name '*.pdb' -o -name '*.xml' \) -delete
+          dotnet sbommark generate \
+            --folder publish/osx-arm64 \
+            --subject-name SysML2Workbench \
+            --subject-version "$VERSION" \
+            --kind application \
+            --supplier "Organization: DEMA Consulting" \
+            --decoration src/DemaConsulting.SysML2Workbench.Desktop/sbom-decoration.yaml \
+            --assets "src/DemaConsulting.SysML2Workbench.Desktop/obj/project.assets.json;tfm=net10.0;rid=osx-arm64" \
+            --conformance ntia-2021 \
+            --random-identity \
+            --namespace-base https://github.com/demaconsulting/SysML2Workbench/sbom \
+            --output "sbom-zip/osx-arm64"
+          mkdir -p package
+          cp "sbom-zip/osx-arm64/SysML2Workbench.${VERSION}.cdx.json" "package/SysML2Workbench-${VERSION}-osx-arm64.zip.cdx.json"
+          cp "sbom-zip/osx-arm64/SysML2Workbench.${VERSION}.spdx.json" "package/SysML2Workbench-${VERSION}-osx-arm64.zip.spdx.json"
 
       - name: Zip published output (osx-x64, osx-arm64)
         if: matrix.os == 'macos-latest'
@@ -377,6 +520,35 @@ jobs:
           (cd publish/osx-x64 && zip -r "../../package/SysML2Workbench-${VERSION}-osx-x64.zip" .)
           (cd publish/osx-arm64 && zip -r "../../package/SysML2Workbench-${VERSION}-osx-arm64.zip" .)
 
+      # 'check' evaluates the SBOMs of every zip distribution built on this runner against the NTIA 2021 minimum
+      # elements and fails the build on a finding.
+      - name: Check zip SBOMs with SbomMark
+        shell: bash
+        run: |
+          shopt -s nullglob
+          sboms=(package/*.zip.cdx.json package/*.zip.spdx.json)
+          if [ "${#sboms[@]}" -lt 2 ]; then
+            echo "Expected a CycloneDX and an SPDX SBOM per zip, found ${#sboms[@]}"; exit 1
+          fi
+          for sbom in "${sboms[@]}"; do
+            dotnet sbommark check "$sbom" --profile ntia-2021
+          done
+
+      # Informational: BSI TR-03183-2 status of the zip SBOMs; never fails the job.
+      - name: Report BSI TR-03183-2 status of zip SBOMs with SbomMark
+        shell: bash
+        continue-on-error: true
+        run: |
+          shopt -s nullglob
+          for sbom in package/*.zip.cdx.json package/*.zip.spdx.json; do
+            dotnet sbommark check "$sbom" --profile bsi-tr-03183-2 || true
+          done
+
+      - name: Assert zip SBOMs with FileAssert
+        run: >
+          dotnet fileassert
+          --results artifacts/fileassert-sbommark-zip-${{ matrix.os }}.trx
+          sbommark-zip
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
       # Downstream projects: Add any additional artifact uploads here.
@@ -391,14 +563,20 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: package-zip-${{ matrix.os }}
-          path: package/*.zip
+          path: |
+            package/*.zip
+            package/*.zip.cdx.json
+            package/*.zip.spdx.json
 
       - name: Upload MSI package artifact
         if: matrix.os == 'windows-latest'
         uses: actions/upload-artifact@v7
         with:
           name: package-msi
-          path: package/*.msi
+          path: |
+            package/*.msi
+            package/SysML2Workbench-*-win-x64.cdx.json
+            package/SysML2Workbench-*-win-x64.spdx.json
 
   # Builds and publishes the Desktop application, then drives it end-to-end through a locally
   # started Appium server and its NovaWindows driver (the maintained successor to the deprecated
@@ -662,8 +840,8 @@ jobs:
           echo "Capturing tool versions..."
           dotnet versionmark --capture --job-id "build-docs" \
             --output "artifacts/versionmark-build-docs.json" -- \
-            dotnet git pandoc weasyprint sarifmark sonarmark reqstream \
-            buildmark versionmark reviewmark fileassert textlint sysml2tools canvasnet
+            dotnet git printmark sarifmark sonarmark reqstream \
+            buildmark versionmark reviewmark fileassert textlint sysml2tools canvasnet sbommark
           echo "✓ Tool versions captured"
 
       # === PREPARE DOCUMENT OUTPUT ===
@@ -676,8 +854,8 @@ jobs:
         run: mkdir -p docs/generated
 
       # === CANVASNET SELF-VALIDATION ===
-      # Every document definition runs the CanvasNet Pandoc filter (docs/filters/canvasnet.lua),
-      # so CanvasNet self-validation runs before the first document is compiled.
+      # CanvasNet draws the README hero banner (PrintMark embeds it as a library to draw the documents), so its
+      # self-validation runs before the first document is compiled.
       # Downstream projects: Add any additional diagram tool self-validation steps here.
 
       - name: Run CanvasNet self-validation
@@ -686,11 +864,18 @@ jobs:
           --validate
           --results artifacts/canvasnet-self-validation.trx
 
+      # The README banner is drawn from docs/images/hero.svg by docs/images/render-hero.ps1. -Check draws it again
+      # and fails the build when the committed docs/images/hero.png differs, which is the pipeline evidence for the
+      # CanvasNet render and compare features that the script uses.
+      - name: Check the README banner is current with CanvasNet
+        shell: bash
+        run: pwsh docs/images/render-hero.ps1 -Check
+
       # === COMPILE BUILD NOTES ===
       # This section generates the Build Notes document. BuildMark and VersionMark self-validations
       # run here to co-locate their evidence with the document that depends on their output.
-      # Pandoc converts the markdown to HTML, WeasyPrint renders the HTML to PDF, and FileAssert
-      # validates the outputs contain expected content.
+      # PrintMark compiles the markdown directly to a tagged PDF/UA and PDF/A-3u PDF, and FileAssert
+      # validates the output contains expected content.
       # Downstream projects: Add any additional build notes steps here.
 
       - name: Create build notes output directories
@@ -726,6 +911,32 @@ jobs:
           echo "=== Build Notes Report ==="
           cat docs/build_notes/generated/build_notes.md
 
+      # SbomMark reports the SBOM that was written next to the MSI of this run: the CycloneDX file of the installer
+      # that release.yaml publishes.
+      - name: Download installer for SBOM report
+        uses: actions/download-artifact@v8
+        with:
+          name: package-msi
+          path: sbom-installer
+
+      - name: Generate SBOM Report with SbomMark
+        shell: bash
+        run: |
+          shopt -s nullglob
+          sboms=(sbom-installer/*.cdx.json)
+          if [ "${#sboms[@]}" -ne 1 ]; then
+            echo "Expected exactly one CycloneDX SBOM, found ${#sboms[@]}"; exit 1
+          fi
+          dotnet sbommark report "${sboms[0]}" \
+            --depth 1 --dependencies all --group license --build-dependencies \
+            --output docs/build_notes/generated/sbom.md
+
+      - name: Display SBOM Report
+        shell: bash
+        run: |
+          echo "=== SBOM Report ==="
+          cat docs/build_notes/generated/sbom.md
+
       - name: Publish Tool Versions
         shell: bash
         run: |
@@ -740,23 +951,17 @@ jobs:
           echo "=== Tool Versions Report ==="
           cat docs/build_notes/generated/versions.md
 
-      - name: Generate Build Notes HTML with Pandoc
+      - name: Generate Build Notes PDF with PrintMark
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
         run: >
-          dotnet pandoc
-          --defaults docs/build_notes/definition.yaml
-          --metadata version="$VERSION"
-          --metadata date="$(date +'%Y-%m-%d')"
-          --output docs/build_notes/generated/build_notes.html
-
-      - name: Generate Build Notes PDF with WeasyPrint
-        run: >
-          dotnet weasyprint
-          --pdf-variant pdf/a-3u
-          docs/build_notes/generated/build_notes.html
-          "docs/generated/SysML2Workbench Build Notes.pdf"
+          dotnet printmark
+          --project docs/build_notes/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Build Notes.pdf"
 
       - name: Assert Build Notes Documents with FileAssert
         run: >
@@ -771,8 +976,8 @@ jobs:
       # === COMPILE CODE QUALITY REPORT ===
       # This section generates the Code Quality document. SarifMark and SonarMark self-validations
       # run here to co-locate their evidence with the document that depends on their output.
-      # Pandoc converts the markdown to HTML, WeasyPrint renders the HTML to PDF, and FileAssert
-      # validates the outputs contain expected content.
+      # PrintMark compiles the markdown directly to a PDF, and FileAssert validates the output
+      # contains expected content.
       # Downstream projects: Add any additional code quality steps here.
 
       - name: Create code quality output directory
@@ -829,23 +1034,17 @@ jobs:
           echo "=== SonarCloud Quality Report ==="
           cat docs/code_quality/generated/sonar-quality.md
 
-      - name: Generate Code Quality HTML with Pandoc
+      - name: Generate Code Quality PDF with PrintMark
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
         run: >
-          dotnet pandoc
-          --defaults docs/code_quality/definition.yaml
-          --metadata version="$VERSION"
-          --metadata date="$(date +'%Y-%m-%d')"
-          --output docs/code_quality/generated/quality.html
-
-      - name: Generate Code Quality PDF with WeasyPrint
-        run: >
-          dotnet weasyprint
-          --pdf-variant pdf/a-3u
-          docs/code_quality/generated/quality.html
-          "docs/generated/SysML2Workbench Code Quality Report.pdf"
+          dotnet printmark
+          --project docs/code_quality/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Code Quality Report.pdf"
 
       - name: Assert Code Quality Documents with FileAssert
         run: >
@@ -856,8 +1055,8 @@ jobs:
       # === COMPILE CODE REVIEW ===
       # This section generates the Code Review Plan and Report documents. ReviewMark
       # self-validation runs here to co-locate its evidence with the documents that depend
-      # on its output. Pandoc converts the markdown to HTML, WeasyPrint renders the HTML to
-      # PDF, and FileAssert validates the outputs contain expected content.
+      # on its output. PrintMark compiles the markdown directly to a PDF, and FileAssert
+      # validates the outputs contain expected content.
       # Downstream projects: Add any additional code review steps here.
 
       - name: Create code review output directories
@@ -892,41 +1091,29 @@ jobs:
           echo "=== Review Report ==="
           cat docs/code_review_report/generated/report.md
 
-      - name: Generate Review Plan HTML with Pandoc
+      - name: Generate Review Plan PDF with PrintMark
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
         run: >
-          dotnet pandoc
-          --defaults docs/code_review_plan/definition.yaml
-          --metadata version="$VERSION"
-          --metadata date="$(date +'%Y-%m-%d')"
-          --output docs/code_review_plan/generated/plan.html
+          dotnet printmark
+          --project docs/code_review_plan/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Code Review Plan.pdf"
 
-      - name: Generate Review Plan PDF with WeasyPrint
-        run: >
-          dotnet weasyprint
-          --pdf-variant pdf/a-3u
-          docs/code_review_plan/generated/plan.html
-          "docs/generated/SysML2Workbench Code Review Plan.pdf"
-
-      - name: Generate Review Report HTML with Pandoc
+      - name: Generate Review Report PDF with PrintMark
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
         run: >
-          dotnet pandoc
-          --defaults docs/code_review_report/definition.yaml
-          --metadata version="$VERSION"
-          --metadata date="$(date +'%Y-%m-%d')"
-          --output docs/code_review_report/generated/report.html
-
-      - name: Generate Review Report PDF with WeasyPrint
-        run: >
-          dotnet weasyprint
-          --pdf-variant pdf/a-3u
-          docs/code_review_report/generated/report.html
-          "docs/generated/SysML2Workbench Code Review Report.pdf"
+          dotnet printmark
+          --project docs/code_review_report/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Code Review Report.pdf"
 
       - name: Assert Code Review Documents with FileAssert
         run: >
@@ -935,8 +1122,8 @@ jobs:
           code-review
 
       # === COMPILE DESIGN DOCUMENT ===
-      # This section generates the Design document using Pandoc and WeasyPrint.
-      # FileAssert validates that the HTML and PDF outputs contain expected content.
+      # This section generates the Design document using PrintMark, which draws the rendered
+      # SysML2 SVG views itself. FileAssert validates that the PDF output contains expected content.
       # Downstream projects: Add any additional design document steps here.
 
       - name: Create design output directory
@@ -958,23 +1145,17 @@ jobs:
           'docs/sysml2/model/**/*.sysml'
           'docs/sysml2/views/design-views.sysml'
 
-      - name: Generate Design HTML with Pandoc
+      - name: Generate Design PDF with PrintMark
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
         run: >
-          dotnet pandoc
-          --defaults docs/design/definition.yaml
-          --metadata version="$VERSION"
-          --metadata date="$(date +'%Y-%m-%d')"
-          --output docs/design/generated/design.html
-
-      - name: Generate Design PDF with WeasyPrint
-        run: >
-          dotnet weasyprint
-          --pdf-variant pdf/a-3u
-          docs/design/generated/design.html
-          "docs/generated/SysML2Workbench Software Design Document.pdf"
+          dotnet printmark
+          --project docs/design/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Software Design Document.pdf"
 
       - name: Assert Design Documents with FileAssert
         run: >
@@ -983,31 +1164,25 @@ jobs:
           design
 
       # === COMPILE VERIFICATION DOCUMENT ===
-      # This section generates the Verification Design document using Pandoc and WeasyPrint.
-      # FileAssert validates that the HTML and PDF outputs contain expected content.
+      # This section generates the Verification Design document using PrintMark.
+      # FileAssert validates that the PDF output contains expected content.
       # Downstream projects: Add any additional verification document steps here.
 
       - name: Create verification output directory
         shell: bash
         run: mkdir -p docs/verification/generated
 
-      - name: Generate Verification HTML with Pandoc
+      - name: Generate Verification PDF with PrintMark
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
         run: >
-          dotnet pandoc
-          --defaults docs/verification/definition.yaml
-          --metadata version="$VERSION"
-          --metadata date="$(date +'%Y-%m-%d')"
-          --output docs/verification/generated/verification.html
-
-      - name: Generate Verification PDF with WeasyPrint
-        run: >
-          dotnet weasyprint
-          --pdf-variant pdf/a-3u
-          docs/verification/generated/verification.html
-          "docs/generated/SysML2Workbench Verification Design Document.pdf"
+          dotnet printmark
+          --project docs/verification/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Verification Design Document.pdf"
 
       - name: Assert Verification Documents with FileAssert
         run: >
@@ -1016,31 +1191,25 @@ jobs:
           verification
 
       # === COMPILE USER GUIDE ===
-      # This section generates the User Guide document using Pandoc and WeasyPrint.
-      # FileAssert validates that the HTML and PDF outputs contain expected content.
+      # This section generates the User Guide document using PrintMark.
+      # FileAssert validates that the PDF output contains expected content.
       # Downstream projects: Add any additional user guide steps here.
 
       - name: Create user guide output directory
         shell: bash
         run: mkdir -p docs/user_guide/generated
 
-      - name: Generate User Guide HTML with Pandoc
+      - name: Generate User Guide PDF with PrintMark
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
         run: >
-          dotnet pandoc
-          --defaults docs/user_guide/definition.yaml
-          --metadata version="$VERSION"
-          --metadata date="$(date +'%Y-%m-%d')"
-          --output docs/user_guide/generated/user_guide.html
-
-      - name: Generate User Guide PDF with WeasyPrint
-        run: >
-          dotnet weasyprint
-          --pdf-variant pdf/a-3u
-          docs/user_guide/generated/user_guide.html
-          "docs/generated/SysML2Workbench User Guide.pdf"
+          dotnet printmark
+          --project docs/user_guide/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench User Guide.pdf"
 
       - name: Assert User Guide Documents with FileAssert
         run: >
@@ -1049,10 +1218,10 @@ jobs:
           user-guide
 
       # === FILEASSERT SELF-VALIDATION ===
-      # By this point Pandoc and WeasyPrint have each produced several validated documents
-      # (Build Notes, Code Quality, Review Plan, Review Report, Design, Verification, User
-      # Guide), providing strong OTS evidence for both tools before ReqStream runs. FileAssert
-      # self-validation confirms the assertion tool itself is operational.
+      # By this point PrintMark has produced 7 validated documents (Build Notes, Code Quality,
+      # Review Plan, Review Report, Design, Verification, User Guide), providing strong OTS
+      # evidence for the tool before ReqStream runs. FileAssert self-validation confirms the
+      # assertion tool itself is operational.
       # Downstream projects: Add any additional FileAssert self-validation steps here.
 
       - name: Run FileAssert self-validation
@@ -1062,12 +1231,13 @@ jobs:
           --results artifacts/fileassert-self-validation.trx
 
       # === COMPILE REQUIREMENTS AND TRACE MATRIX ===
-      # This section generates the Requirements and Trace Matrix documents. ReqStream
-      # self-validation runs here, then ReqStream --enforce consumes all previously generated
-      # TRX evidence (including FileAssert results for Pandoc, WeasyPrint, and FileAssert OTS
-      # requirements). Pandoc and WeasyPrint compile the final documents, and FileAssert
-      # validates their outputs. These final assertions do not contribute to OTS evidence but
-      # confirm the requirements pipeline produced well-formed documents.
+      # This section generates the Requirements and Trace Matrix documents, the eighth and ninth of the nine
+      # documents that PrintMark compiles. ReqStream self-validation runs here. The documents are produced in
+      # two passes because the PrintMark evidence of these two collections can only exist after they are
+      # compiled: pass 1 reports from all previously generated TRX evidence without enforcing, PrintMark compiles
+      # the two documents, and FileAssert validates them (the evidence for the PrintMark OTS requirement).
+      # Pass 2 runs ReqStream --enforce over the complete evidence, including that FileAssert result, regenerates
+      # the reports, and PrintMark and FileAssert build and validate the final documents again.
       # Downstream projects: Add any additional requirements steps here.
 
       - name: Create requirements output directories
@@ -1080,7 +1250,46 @@ jobs:
           --validate
           --results artifacts/reqstream-self-validation.trx
 
-      - name: Generate Requirements Report, Justifications, and Trace Matrix
+      - name: Generate Requirements Report, Justifications, and Trace Matrix (pass 1)
+        run: >
+          dotnet reqstream
+          --requirements requirements.yaml
+          --tests "artifacts/**/*.trx"
+          --report docs/requirements_doc/generated/requirements.md
+          --justifications docs/requirements_doc/generated/justifications.md
+          --matrix docs/requirements_report/generated/trace_matrix.md
+
+      - name: Generate Requirements PDF with PrintMark (pass 1)
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: >
+          dotnet printmark
+          --project docs/requirements_doc/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Requirements Document.pdf"
+
+      - name: Generate Trace Matrix PDF with PrintMark (pass 1)
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: >
+          dotnet printmark
+          --project docs/requirements_report/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Trace Matrix.pdf"
+
+      - name: Assert Requirements Documents with FileAssert (pass 1)
+        run: >
+          dotnet fileassert
+          --results artifacts/fileassert-requirements.trx
+          requirements
+
+      - name: Enforce requirements and regenerate the reports (pass 2)
         run: >
           dotnet reqstream
           --requirements requirements.yaml
@@ -1090,46 +1299,34 @@ jobs:
           --matrix docs/requirements_report/generated/trace_matrix.md
           --enforce
 
-      - name: Generate Requirements HTML with Pandoc
+      - name: Generate Requirements PDF with PrintMark (pass 2)
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
         run: >
-          dotnet pandoc
-          --defaults docs/requirements_doc/definition.yaml
-          --metadata version="$VERSION"
-          --metadata date="$(date +'%Y-%m-%d')"
-          --output docs/requirements_doc/generated/requirements.html
+          dotnet printmark
+          --project docs/requirements_doc/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Requirements Document.pdf"
 
-      - name: Generate Requirements PDF with WeasyPrint
-        run: >
-          dotnet weasyprint
-          --pdf-variant pdf/a-3u
-          docs/requirements_doc/generated/requirements.html
-          "docs/generated/SysML2Workbench Requirements Document.pdf"
-
-      - name: Generate Trace Matrix HTML with Pandoc
+      - name: Generate Trace Matrix PDF with PrintMark (pass 2)
         env:
           VERSION: ${{ inputs.version }}
         shell: bash
         run: >
-          dotnet pandoc
-          --defaults docs/requirements_report/definition.yaml
-          --metadata version="$VERSION"
-          --metadata date="$(date +'%Y-%m-%d')"
-          --output docs/requirements_report/generated/trace_matrix.html
+          dotnet printmark
+          --project docs/requirements_report/printmark.yaml
+          --meta version="$VERSION"
+          --meta date="$(date +'%Y-%m-%d')"
+          --strict
+          --output "docs/generated/SysML2Workbench Trace Matrix.pdf"
 
-      - name: Generate Trace Matrix PDF with WeasyPrint
-        run: >
-          dotnet weasyprint
-          --pdf-variant pdf/a-3u
-          docs/requirements_report/generated/trace_matrix.html
-          "docs/generated/SysML2Workbench Trace Matrix.pdf"
-
-      - name: Assert Requirements Documents with FileAssert
+      - name: Assert Requirements Documents with FileAssert (pass 2)
         run: >
           dotnet fileassert
-          --results artifacts/fileassert-requirements.trx
+          --results artifacts/fileassert-requirements-final.trx
           requirements
 
       # === UPLOAD ARTIFACTS ===
