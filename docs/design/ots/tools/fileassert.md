@@ -16,5 +16,5 @@ FileAssert (`DemaConsulting.FileAssert`) checks generated files against the asse
 
 FileAssert is installed as a `dotnet` tool from the tool manifest. The build job checks the SonarScanner report-task
 file, and the build-docs job checks each document after it is generated; the TRX results are the OTS evidence for
-Pandoc, WeasyPrint, SysML2Tools rendering, and SonarScanner. The build-docs job also runs the FileAssert self-validation
-(`artifacts/fileassert-self-validation.trx`).
+PrintMark, SbomMark, SysML2Tools rendering, and SonarScanner. The build-docs job also runs the FileAssert
+self-validation (`artifacts/fileassert-self-validation.trx`).

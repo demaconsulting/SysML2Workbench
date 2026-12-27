@@ -25,7 +25,7 @@
     <PackageReference Include="DemaConsulting.SysML2Tools.Core" Version="0.3.0" />
     <PackageReference Include="DemaConsulting.SysML2Tools.Language" Version="0.3.0" />
     <PackageReference Include="DemaConsulting.SysML2Tools.Stdlib" Version="0.3.0" />
-    <PackageReference Include="DemaConsulting.Rendering.Svg" Version="0.3.2" />
+    <PackageReference Include="DemaConsulting.Rendering.Svg" Version="0.4.0" />
     <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
     <!-- coverlet.MTP is coverlet's native Microsoft.Testing.Platform extension (the coverlet option of dotnet test);
          it excludes [CompilerGenerated] code by default, which keeps the Avalonia compiled-XAML helpers out of the

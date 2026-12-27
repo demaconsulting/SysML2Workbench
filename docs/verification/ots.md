@@ -12,7 +12,7 @@ verified according to its category:
   Material.Icons.Avalonia, DemaConsulting.Rendering, Svg.Controls.Skia.Avalonia, and SysML2Tools.
 - **OTS tools** never ship and are verified by the evidence they produce in CI: their own
   self-validation results (`--validate --results`), FileAssert checks of the outputs of tools without
-  self-validation (Pandoc, WeasyPrint, SonarScanner), or, for the xUnit and Appium test frameworks, the
+  self-validation (PrintMark, SonarScanner), or, for the xUnit and Appium test frameworks, the
   test run itself. Their verification documents are in `ots/tools/`.
 
 ## Qualification Evidence

@@ -21,8 +21,8 @@ sections:
           - id: 'FileAssert-Validates'
             title: 'FileAssert shall check generated files against the assertions in .fileassert.yaml.'
             justification: |
-              FileAssert checks the HTML and PDF documents, the rendered SVG diagrams, and the SonarScanner report-task file,
-              asserting existence, size, structure, and content. Its assertions are the OTS evidence for Pandoc, WeasyPrint,
+              FileAssert checks the PDF documents, the rendered SVG diagrams, the SBOMs, and the SonarScanner report-task file,
+              asserting existence, size, structure, and content. Its assertions are the OTS evidence for PrintMark, SbomMark,
               SysML2Tools rendering, and SonarScanner.
             tags: [ots]
             tests:
