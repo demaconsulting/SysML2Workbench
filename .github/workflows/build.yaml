@@ -526,10 +526,19 @@ jobs:
         shell: bash
         run: |
           shopt -s nullglob
-          sboms=(package/*.zip.cdx.json package/*.zip.spdx.json)
-          if [ "${#sboms[@]}" -lt 2 ]; then
-            echo "Expected a CycloneDX and an SPDX SBOM per zip, found ${#sboms[@]}"; exit 1
+          zips=(package/*.zip)
+          if [ "${#zips[@]}" -eq 0 ]; then
+            echo "No zip distribution found"; exit 1
           fi
+          sboms=()
+          for zip in "${zips[@]}"; do
+            for sbom in "$zip.cdx.json" "$zip.spdx.json"; do
+              if [ ! -f "$sbom" ]; then
+                echo "Missing SBOM $sbom of $zip"; exit 1
+              fi
+              sboms+=("$sbom")
+            done
+          done
           for sbom in "${sboms[@]}"; do
             dotnet sbommark check "$sbom" --profile ntia-2021
           done
@@ -544,11 +553,18 @@ jobs:
             dotnet sbommark check "$sbom" --profile bsi-tr-03183-2 || true
           done
 
+      # One tag per runtime, so that each zip must have exactly one SBOM of each format.
       - name: Assert zip SBOMs with FileAssert
-        run: >
-          dotnet fileassert
-          --results artifacts/fileassert-sbommark-zip-${{ matrix.os }}.trx
-          sbommark-zip
+        shell: bash
+        run: |
+          if [ "${{ matrix.os }}" = windows-latest ]; then
+            tags=(sbommark-zip-win-x64)
+          elif [ "${{ matrix.os }}" = ubuntu-latest ]; then
+            tags=(sbommark-zip-linux-x64)
+          else
+            tags=(sbommark-zip-osx-x64 sbommark-zip-osx-arm64)
+          fi
+          dotnet fileassert --results "artifacts/fileassert-sbommark-zip-${{ matrix.os }}.trx" "${tags[@]}"
       # === UPLOAD ARTIFACTS ===
       # This section uploads all generated artifacts for use by downstream jobs.
       # Downstream projects: Add any additional artifact uploads here.

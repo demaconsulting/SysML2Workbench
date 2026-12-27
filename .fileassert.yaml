@@ -2,7 +2,7 @@
 # FileAssert document validation tests for SysML2Workbench.
 # Tests are tagged by document group to allow per-group execution during the build pipeline.
 # Tags: sonarscanner, sbommark, build-notes, code-quality, code-review, design, verification, user-guide,
-# requirements, sbommark-zip.
+# requirements, sbommark-zip-win-x64, sbommark-zip-linux-x64, sbommark-zip-osx-x64, sbommark-zip-osx-arm64.
 #
 # NOTE: build-notes through user-guide tests provide OTS evidence for PrintMark
 # and run before ReqStream. The requirements tests (Requirements and Trace Matrix) run in the
@@ -10,10 +10,10 @@
 # also provides OTS evidence for PrintMark that the final ReqStream --enforce consumes, and a second
 # run validates the final documents.
 #
-# NOTE: the sbommark and sbommark-zip tests run in the build job after the packaging steps and provide the
+# NOTE: the sbommark and sbommark-zip-* tests run in the build job after the packaging steps and provide the
 # OTS evidence that SbomMark wrote the CycloneDX and SPDX SBOMs of the MSI installer (sbommark, Windows only)
-# and of every zip distribution (sbommark-zip, every operating system); the SbomMark self-validation covers the
-# rest of its functionality. The Build Notes assertion covers its dependency report.
+# and of each zip distribution (one tag per runtime, run by the operating system that builds it); the SbomMark
+# self-validation covers the rest of its functionality. The Build Notes assertion covers its dependency report.
 
 tests:
 
@@ -39,17 +39,62 @@ tests:
           - contains: "SPDX-2.3"
           - contains: "SysML2Workbench"
 
-  - name: SbomMark_ZipSboms
-    description: "SbomMark wrote a CycloneDX 1.6 and an SPDX 2.3 SBOM of every zip distribution built on this runner"
-    tags: [sbommark-zip]
+  - name: SbomMark_ZipSboms_WinX64
+    description: "SbomMark wrote exactly one CycloneDX 1.6 and one SPDX 2.3 SBOM of the win-x64 zip distribution"
+    tags: [sbommark-zip-win-x64]
     files:
-      - pattern: "package/SysML2Workbench-*.zip.cdx.json"
-        min: 1
+      - pattern: "package/SysML2Workbench-*-win-x64.zip.cdx.json"
+        count: 1
         text:
           - contains: "CycloneDX"
           - contains: "pkg:nuget/Avalonia@"
-      - pattern: "package/SysML2Workbench-*.zip.spdx.json"
-        min: 1
+      - pattern: "package/SysML2Workbench-*-win-x64.zip.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "SysML2Workbench"
+
+  - name: SbomMark_ZipSboms_LinuxX64
+    description: "SbomMark wrote exactly one CycloneDX 1.6 and one SPDX 2.3 SBOM of the linux-x64 zip distribution"
+    tags: [sbommark-zip-linux-x64]
+    files:
+      - pattern: "package/SysML2Workbench-*-linux-x64.zip.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:nuget/Avalonia@"
+      - pattern: "package/SysML2Workbench-*-linux-x64.zip.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "SysML2Workbench"
+
+  - name: SbomMark_ZipSboms_OsxX64
+    description: "SbomMark wrote exactly one CycloneDX 1.6 and one SPDX 2.3 SBOM of the osx-x64 zip distribution"
+    tags: [sbommark-zip-osx-x64]
+    files:
+      - pattern: "package/SysML2Workbench-*-osx-x64.zip.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:nuget/Avalonia@"
+      - pattern: "package/SysML2Workbench-*-osx-x64.zip.spdx.json"
+        count: 1
+        text:
+          - contains: "SPDX-2.3"
+          - contains: "SysML2Workbench"
+
+  - name: SbomMark_ZipSboms_OsxArm64
+    description: "SbomMark wrote exactly one CycloneDX 1.6 and one SPDX 2.3 SBOM of the osx-arm64 zip distribution"
+    tags: [sbommark-zip-osx-arm64]
+    files:
+      - pattern: "package/SysML2Workbench-*-osx-arm64.zip.cdx.json"
+        count: 1
+        text:
+          - contains: "CycloneDX"
+          - contains: "pkg:nuget/Avalonia@"
+      - pattern: "package/SysML2Workbench-*-osx-arm64.zip.spdx.json"
+        count: 1
         text:
           - contains: "SPDX-2.3"
           - contains: "SysML2Workbench"
